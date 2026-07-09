@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import {
+  BrainCircuit,
   HeartHandshake,
   LayoutDashboard,
   Leaf,
@@ -14,6 +15,7 @@ import BusinessLogin from '../screens/business/BusinessLogin'
 const nav = [
   { to: '/negocios', label: 'Panel', icon: LayoutDashboard, end: true },
   { to: '/negocios/bolsas', label: 'Bolsas de hoy', icon: ShoppingBag, end: false },
+  { to: '/negocios/prediccion', label: 'Predicción IA', icon: BrainCircuit, end: false },
   { to: '/negocios/validar', label: 'Validar recojo', icon: ScanLine, end: false },
   { to: '/negocios/reclamos', label: 'Reclamos', icon: MessageSquareWarning, end: false },
   { to: '/negocios/donaciones', label: 'Donaciones', icon: HeartHandshake, end: false },

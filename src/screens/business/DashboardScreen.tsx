@@ -171,14 +171,16 @@ export default function DashboardScreen() {
         <h2 className="mb-3 font-display font-extrabold text-neutral-900">
           Bolsas vendidas por día (última semana)
         </h2>
-        <div className="flex h-36 items-end gap-3">
+        <div className="flex h-36 gap-3">
           {weekly.map(({ day, value }) => (
-            <div key={day} className="flex flex-1 flex-col items-center gap-1">
+            <div key={day} className="flex h-full flex-1 flex-col items-center gap-1">
               <span className="text-xs font-bold text-neutral-600">{value}</span>
-              <div
-                className="w-full rounded-t-xl bg-brand-500"
-                style={{ height: `${(value / maxWeekly) * 100}%` }}
-              />
+              <div className="flex w-full flex-1 items-end">
+                <div
+                  className="w-full rounded-t-xl bg-brand-500"
+                  style={{ height: `${(value / maxWeekly) * 100}%` }}
+                />
+              </div>
               <span className="text-xs text-neutral-400">{day}</span>
             </div>
           ))}

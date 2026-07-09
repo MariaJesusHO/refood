@@ -7,6 +7,8 @@ import {
 } from 'lucide-react'
 import { restaurants } from '../../data/restaurants'
 import { useCatalog } from '../../lib/catalog'
+import { isBookable } from '../../lib/pickup'
+import { withRemaining } from '../../lib/orders'
 import { useActivity, paymentMethodLabels, type Order } from '../../store/activity'
 import { useBusiness } from '../../store/business'
 import Card from '../../components/ui/Card'
@@ -24,6 +26,7 @@ export default function ValidateScreen() {
   const account = useBusiness((s) => s.account)!
   const orders = useActivity((s) => s.orders)
   const markPickedUp = useActivity((s) => s.markPickedUp)
+  const addOrder = useActivity((s) => s.addOrder)
   const catalog = useCatalog()
   const branches = restaurants.filter((r) => r.group === account)
   const branchIds = new Set(branches.map((r) => r.id))
@@ -43,17 +46,37 @@ export default function ValidateScreen() {
     else setResult({ kind: 'found', order })
   }
 
-  /** Demo: toma la reserva pendiente más reciente de este grupo */
+  /**
+   * Demo: toma la reserva pendiente más reciente de este grupo; si no hay
+   * ninguna, simula que un cliente acaba de reservar (pago al recoger).
+   */
   const scanDemo = () => {
     const pending = orders.find(
       (o) => o.status === 'reserved' && branchIds.has(o.restaurantId),
     )
-    if (!pending) {
+    if (pending) {
+      setCode(pending.id)
+      lookup(pending.id)
+      return
+    }
+    const bag = catalog
+      .map((b) => withRemaining(b, orders))
+      .find((b) => branchIds.has(b.restaurantId) && isBookable(b))
+    if (!bag) {
       setResult({ kind: 'invalid' })
       return
     }
-    setCode(pending.id)
-    lookup(pending.id)
+    const created = addOrder({
+      bagId: bag.id,
+      restaurantId: bag.restaurantId,
+      quantity: 1,
+      total: bag.price,
+      paymentMethod: 'pickup',
+      cashAmount: bag.price <= 20 ? 20 : 50,
+    })
+    setCode(created.id)
+    setDelivered(false)
+    setResult({ kind: 'found', order: created })
   }
 
   const order = result && result.kind !== 'invalid' ? result.order : null
@@ -91,7 +114,8 @@ export default function ValidateScreen() {
         </div>
         <p className="text-xs text-neutral-400">
           Demo: "Escanear QR" toma la última reserva pendiente hecha desde la
-          app en este mismo navegador.
+          app en este navegador o, si no hay ninguna, simula la reserva de un
+          cliente.
         </p>
       </Card>
 

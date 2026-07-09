@@ -15,6 +15,7 @@ import OnboardingScreen from './screens/app/OnboardingScreen'
 import PreferencesScreen from './screens/app/PreferencesScreen'
 import DashboardScreen from './screens/business/DashboardScreen'
 import BagsScreen from './screens/business/BagsScreen'
+import PredictionScreen from './screens/business/PredictionScreen'
 import ValidateScreen from './screens/business/ValidateScreen'
 import ComplaintsScreen from './screens/business/ComplaintsScreen'
 import DonationsScreen from './screens/business/DonationsScreen'
@@ -51,6 +52,7 @@ function App() {
       <Route path="/negocios" element={<BusinessLayout />}>
         <Route index element={<DashboardScreen />} />
         <Route path="bolsas" element={<BagsScreen />} />
+        <Route path="prediccion" element={<PredictionScreen />} />
         <Route path="validar" element={<ValidateScreen />} />
         <Route path="reclamos" element={<ComplaintsScreen />} />
         <Route path="donaciones" element={<DonationsScreen />} />
