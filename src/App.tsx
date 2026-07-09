@@ -12,7 +12,11 @@ import ProfileScreen from './screens/app/ProfileScreen'
 import AuthScreen from './screens/app/AuthScreen'
 import OnboardingScreen from './screens/app/OnboardingScreen'
 import PreferencesScreen from './screens/app/PreferencesScreen'
-import BusinessHome from './screens/business/BusinessHome'
+import DashboardScreen from './screens/business/DashboardScreen'
+import BagsScreen from './screens/business/BagsScreen'
+import ValidateScreen from './screens/business/ValidateScreen'
+import ComplaintsScreen from './screens/business/ComplaintsScreen'
+import DonationsScreen from './screens/business/DonationsScreen'
 import UIGallery from './screens/dev/UIGallery'
 import DataPreview from './screens/dev/DataPreview'
 
@@ -43,7 +47,11 @@ function App() {
 
       {/* Restaurant web platform (desktop) */}
       <Route path="/negocios" element={<BusinessLayout />}>
-        <Route index element={<BusinessHome />} />
+        <Route index element={<DashboardScreen />} />
+        <Route path="bolsas" element={<BagsScreen />} />
+        <Route path="validar" element={<ValidateScreen />} />
+        <Route path="reclamos" element={<ComplaintsScreen />} />
+        <Route path="donaciones" element={<DonationsScreen />} />
       </Route>
     </Routes>
   )

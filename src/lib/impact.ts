@@ -1,4 +1,5 @@
-import { bags } from '../data/bags'
+import { bags as staticBags } from '../data/bags'
+import type { Bag } from '../data/types'
 import type { Order } from '../store/activity'
 
 export interface Impact {
@@ -11,9 +12,9 @@ export interface Impact {
 const EMPTY: Impact = { bagsCount: 0, kgFood: 0, kgCo2: 0, savedSoles: 0 }
 
 /** Impacto acumulado de un conjunto de pedidos (US2). */
-export function computeImpact(orders: Order[]): Impact {
+export function computeImpact(orders: Order[], catalog: Bag[] = staticBags): Impact {
   return orders.reduce((acc, order) => {
-    const bag = bags.find((b) => b.id === order.bagId)
+    const bag = catalog.find((b) => b.id === order.bagId)
     if (!bag) return acc
     return {
       bagsCount: acc.bagsCount + order.quantity,
@@ -26,8 +27,8 @@ export function computeImpact(orders: Order[]): Impact {
 }
 
 /** Impacto de una sola bolsa (para mostrar en la confirmación de reserva). */
-export function bagImpact(bagId: string, quantity: number): Impact {
-  const bag = bags.find((b) => b.id === bagId)
+export function bagImpact(bagId: string, quantity: number, catalog: Bag[] = staticBags): Impact {
+  const bag = catalog.find((b) => b.id === bagId)
   if (!bag) return EMPTY
   return {
     bagsCount: quantity,

@@ -12,7 +12,6 @@ import {
 } from 'lucide-react'
 import { restaurants, restaurantTypeLabels } from '../../data/restaurants'
 import {
-  bags,
   allergenLabels,
   categoryLabels,
   dietTagLabels,
@@ -22,6 +21,7 @@ import { formatDistance, haversineKm } from '../../lib/geo'
 import { formatWindow, isBookable, pickupStatus } from '../../lib/pickup'
 import { matchBag } from '../../lib/preferences'
 import { withRemaining } from '../../lib/orders'
+import { useCatalog } from '../../lib/catalog'
 import { useUserLocation } from '../../lib/useUserLocation'
 import { usePrefs } from '../../store/prefs'
 import { useActivity } from '../../store/activity'
@@ -73,6 +73,7 @@ export default function RestaurantScreen() {
   const toggleFavorite = useActivity((s) => s.toggleFavorite)
   const orders = useActivity((s) => s.orders)
   const user = useSession((s) => s.user)
+  const bags = useCatalog()
 
   const restaurant = restaurants.find((r) => r.id === id)
   if (!restaurant) {

@@ -10,7 +10,7 @@ import {
   ScanLine,
   Star,
 } from 'lucide-react'
-import { bags } from '../../data/bags'
+import { useCatalog } from '../../lib/catalog'
 import { restaurants } from '../../data/restaurants'
 import { formatWindow } from '../../lib/pickup'
 import { useActivity, paymentMethodLabels } from '../../store/activity'
@@ -25,7 +25,10 @@ export default function OrderDetailScreen() {
   const order = useActivity((s) => s.orders.find((o) => o.id === orderId))
   const markPickedUp = useActivity((s) => s.markPickedUp)
   const addReview = useActivity((s) => s.addReview)
+  const skipReview = useActivity((s) => s.skipReview)
+  const [reviewReopened, setReviewReopened] = useState(false)
   const addComplaint = useActivity((s) => s.addComplaint)
+  const catalog = useCatalog()
 
   const [rating, setRating] = useState(0)
   const [reviewText, setReviewText] = useState('')
@@ -43,7 +46,7 @@ export default function OrderDetailScreen() {
     )
   }
 
-  const bag = bags.find((b) => b.id === order.bagId)!
+  const bag = catalog.find((b) => b.id === order.bagId)!
   const restaurant = restaurants.find((r) => r.id === order.restaurantId)!
   const active = order.status === 'reserved'
 
@@ -130,8 +133,17 @@ export default function OrderDetailScreen() {
           </Button>
         )}
 
-        {/* Reseña tras el recojo */}
-        {!active && !order.review && (
+        {/* Reseña tras el recojo (siempre opcional) */}
+        {!active && !order.review && order.reviewSkipped && !reviewReopened && (
+          <button
+            type="button"
+            onClick={() => setReviewReopened(true)}
+            className="w-full text-center text-sm font-semibold text-neutral-400 underline-offset-2 hover:underline"
+          >
+            ¿Cambiaste de opinión? Escribe tu reseña
+          </button>
+        )}
+        {!active && !order.review && (!order.reviewSkipped || reviewReopened) && (
           <Card className="space-y-3">
             <h3 className="font-display font-extrabold">
               ¿Qué te pareció tu bolsa?
@@ -169,6 +181,16 @@ export default function OrderDetailScreen() {
               onClick={() => addReview(order.id, rating, reviewText.trim())}
             >
               Publicar reseña
+            </Button>
+            <Button
+              fullWidth
+              variant="ghost"
+              onClick={() => {
+                skipReview(order.id)
+                setReviewReopened(false)
+              }}
+            >
+              Ahora no
             </Button>
           </Card>
         )}
@@ -210,10 +232,21 @@ export default function OrderDetailScreen() {
                   <Camera size={12} /> {order.complaint.photoName}
                 </p>
               )}
-              <p className="text-xs text-red-400">
-                El administrador de {restaurant.name} recibió una alerta y te
-                responderá pronto.
-              </p>
+              {order.complaintReply ? (
+                <div className="mt-1 rounded-2xl bg-white p-3">
+                  <p className="text-xs font-bold text-neutral-700">
+                    Respuesta de {restaurant.name}
+                  </p>
+                  <p className="mt-0.5 text-sm text-neutral-600">
+                    {order.complaintReply.text}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-red-400">
+                  El administrador de {restaurant.name} recibió una alerta y te
+                  responderá pronto.
+                </p>
+              )}
             </Card>
           ) : (
             <button

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CheckCircle2, ChevronRight, Clock, QrCode } from 'lucide-react'
-import { bags } from '../../data/bags'
+import { useCatalog } from '../../lib/catalog'
 import { restaurants } from '../../data/restaurants'
 import { formatWindow } from '../../lib/pickup'
 import { useActivity, type Order } from '../../store/activity'
@@ -10,6 +10,7 @@ import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 
 function OrderCard({ order }: { order: Order }) {
+  const bags = useCatalog()
   const bag = bags.find((b) => b.id === order.bagId)!
   const restaurant = restaurants.find((r) => r.id === order.restaurantId)!
   const active = order.status === 'reserved'

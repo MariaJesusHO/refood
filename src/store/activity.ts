@@ -28,10 +28,14 @@ export interface Order {
   status: 'reserved' | 'picked_up'
   createdAt: string
   pickedUpAt?: string
-  /** Reseña del usuario tras el recojo (Paso 10) */
+  /** Reseña del usuario tras el recojo (Paso 10). Siempre opcional. */
   review?: { rating: number; text: string; date: string }
+  /** true si el usuario eligió no dejar reseña ("Ahora no") */
+  reviewSkipped?: boolean
   /** Reclamo con foto (US4, Paso 10) */
   complaint?: { text: string; photoName?: string; date: string }
+  /** Respuesta del comercio al reclamo (US4, lado negocio) */
+  complaintReply?: { text: string; date: string }
 }
 
 interface ActivityState {
@@ -48,8 +52,11 @@ interface ActivityState {
   /** Simula la validación del QR en el local (US8) */
   markPickedUp: (orderId: string) => void
   addReview: (orderId: string, rating: number, text: string) => void
+  skipReview: (orderId: string) => void
   /** Reclamo con foto para el comercio (US4) */
   addComplaint: (orderId: string, text: string, photoName?: string) => void
+  /** El comercio responde el reclamo desde la plataforma web */
+  respondComplaint: (orderId: string, text: string) => void
 }
 
 function orderCode(): string {
@@ -103,6 +110,12 @@ export const useActivity = create<ActivityState>()(
               : o,
           ),
         })),
+      skipReview: (orderId) =>
+        set((s) => ({
+          orders: s.orders.map((o) =>
+            o.id === orderId ? { ...o, reviewSkipped: true } : o,
+          ),
+        })),
       addComplaint: (orderId, text, photoName) =>
         set((s) => ({
           orders: s.orders.map((o) =>
@@ -111,6 +124,14 @@ export const useActivity = create<ActivityState>()(
                   ...o,
                   complaint: { text, photoName, date: new Date().toISOString() },
                 }
+              : o,
+          ),
+        })),
+      respondComplaint: (orderId, text) =>
+        set((s) => ({
+          orders: s.orders.map((o) =>
+            o.id === orderId
+              ? { ...o, complaintReply: { text, date: new Date().toISOString() } }
               : o,
           ),
         })),

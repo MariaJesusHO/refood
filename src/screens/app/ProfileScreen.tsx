@@ -10,6 +10,7 @@ import {
 import { usePrefs } from '../../store/prefs'
 import { useActivity } from '../../store/activity'
 import { computeImpact } from '../../lib/impact'
+import { useCatalog } from '../../lib/catalog'
 import { allergenLabels, dietTagLabels } from '../../data/bags'
 import ScreenHeader from '../../components/ui/ScreenHeader'
 import Card from '../../components/ui/Card'
@@ -29,12 +30,13 @@ export default function ProfileScreen() {
   const logout = useSession((s) => s.logout)
   const { diet, allergensToAvoid } = usePrefs()
   const orders = useActivity((s) => s.orders)
+  const catalog = useCatalog()
   const navigate = useNavigate()
 
   const pickedUp = orders.filter((o) => o.status === 'picked_up')
   const pending = orders.filter((o) => o.status === 'reserved')
-  const impact = computeImpact(pickedUp)
-  const pendingImpact = computeImpact(pending)
+  const impact = computeImpact(pickedUp, catalog)
+  const pendingImpact = computeImpact(pending, catalog)
 
   if (!user) return null
 

@@ -14,7 +14,7 @@ import {
   Plus,
   ShieldCheck,
 } from 'lucide-react'
-import { bags } from '../../data/bags'
+import { useCatalog } from '../../lib/catalog'
 import { restaurants } from '../../data/restaurants'
 import { formatWindow, isBookable } from '../../lib/pickup'
 import { withRemaining } from '../../lib/orders'
@@ -87,6 +87,7 @@ export default function BookingScreen() {
   const navigate = useNavigate()
   const orders = useActivity((s) => s.orders)
   const addOrder = useActivity((s) => s.addOrder)
+  const bags = useCatalog()
 
   const [quantity, setQuantity] = useState(1)
   const [method, setMethod] = useState<PaymentMethod>('yape')

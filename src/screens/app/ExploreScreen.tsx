@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, MapPin, Search, SlidersHorizontal } from 'lucide-react'
 import { restaurants, restaurantTypeLabels } from '../../data/restaurants'
-import { bags, categoryLabels } from '../../data/bags'
+import { categoryLabels } from '../../data/bags'
+import { useCatalog } from '../../lib/catalog'
 import type { BagCategory, RestaurantType } from '../../data/types'
 import { haversineKm } from '../../lib/geo'
 import { pickupStatus } from '../../lib/pickup'
@@ -40,6 +41,7 @@ export default function ExploreScreen() {
   const user = useSession((s) => s.user)
   const prefs = usePrefs()
   const { favorites, pushShown, markPushShown, orders } = useActivity()
+  const bags = useCatalog()
   const location = useUserLocation()
   const navigate = useNavigate()
 
@@ -69,7 +71,7 @@ export default function ExploreScreen() {
       markPushShown()
     }, 4000)
     return () => clearTimeout(show)
-  }, [pushShown, favorites, markPushShown])
+  }, [pushShown, favorites, markPushShown, bags])
 
   useEffect(() => {
     if (!push) return
@@ -137,7 +139,7 @@ export default function ExploreScreen() {
       .sort((a, b) => a.distanceKm - b.distanceKm)
 
     return { available, unavailable }
-  }, [location, prefs, radius, categories, types, timeSlots, onlyFavorites, favorites, query, hasQuery, orders])
+  }, [location, prefs, radius, categories, types, timeSlots, onlyFavorites, favorites, query, hasQuery, orders, bags])
 
   const activeFilters =
     categories.length + types.length + timeSlots.length +

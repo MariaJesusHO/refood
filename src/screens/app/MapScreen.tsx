@@ -5,7 +5,8 @@ import { divIcon } from 'leaflet'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronRight, Clock, MapPin, Star } from 'lucide-react'
 import { restaurants } from '../../data/restaurants'
-import { bags } from '../../data/bags'
+import type { Bag } from '../../data/types'
+import { useCatalog } from '../../lib/catalog'
 import type { Restaurant } from '../../data/types'
 import { formatDistance, haversineKm } from '../../lib/geo'
 import { formatWindow, isBookable } from '../../lib/pickup'
@@ -26,8 +27,9 @@ const pinColors: Record<PinStatus, string> = {
 function restaurantStatus(
   r: Restaurant,
   orders: Order[],
+  catalog: Bag[],
 ): { status: PinStatus; count: number } {
-  const active = bags
+  const active = catalog
     .filter((b) => b.restaurantId === r.id)
     .map((b) => withRemaining(b, orders))
     .filter((b) => isBookable(b))
@@ -74,21 +76,22 @@ export default function MapScreen() {
   const location = useUserLocation()
   const navigate = useNavigate()
   const orders = useActivity((s) => s.orders)
+  const catalog = useCatalog()
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const pins = useMemo(
     () =>
       restaurants.map((r) => ({
         restaurant: r,
-        ...restaurantStatus(r, orders),
+        ...restaurantStatus(r, orders, catalog),
         distanceKm: haversineKm(location, r),
       })),
-    [location, orders],
+    [location, orders, catalog],
   )
 
   const selected = pins.find((p) => p.restaurant.id === selectedId)
   const selectedBag = selected
-    ? bags
+    ? catalog
         .filter((b) => b.restaurantId === selected.restaurant.id)
         .map((b) => withRemaining(b, orders))
         .filter((b) => isBookable(b))
