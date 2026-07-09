@@ -8,10 +8,14 @@ import { useSession } from '../store/session'
  */
 export default function AppShell() {
   const user = useSession((s) => s.user)
+  const onboarded = useSession((s) => s.onboarded)
   const location = useLocation()
 
   if (!user) {
     return <Navigate to="/auth" replace state={{ from: location }} />
+  }
+  if (!onboarded) {
+    return <Navigate to="/onboarding" replace />
   }
 
   return (

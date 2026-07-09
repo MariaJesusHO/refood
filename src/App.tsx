@@ -7,6 +7,7 @@ import MapScreen from './screens/app/MapScreen'
 import OrdersScreen from './screens/app/OrdersScreen'
 import ProfileScreen from './screens/app/ProfileScreen'
 import AuthScreen from './screens/app/AuthScreen'
+import OnboardingScreen from './screens/app/OnboardingScreen'
 import BusinessHome from './screens/business/BusinessHome'
 import UIGallery from './screens/dev/UIGallery'
 import DataPreview from './screens/dev/DataPreview'
@@ -17,6 +18,7 @@ function App() {
       {/* Consumer mobile app (PWA) */}
       <Route path="/" element={<MobileLayout />}>
         <Route path="auth" element={<AuthScreen />} />
+        <Route path="onboarding" element={<OnboardingScreen />} />
 
         {/* Authenticated area with tab bar */}
         <Route element={<AppShell />}>
