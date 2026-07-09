@@ -19,7 +19,8 @@ import Button from '../../components/ui/Button'
 import Chip from '../../components/ui/Chip'
 import Input from '../../components/ui/Input'
 
-const radiusOptions = [1, 2, 5, 10] as const
+const radiusOptions = [1, 2, 5, 10, 'all'] as const
+type Radius = (typeof radiusOptions)[number]
 type TimeSlot = 'manana' | 'tarde' | 'noche'
 const timeSlotLabels: Record<TimeSlot, string> = {
   manana: 'Mañana',
@@ -43,7 +44,7 @@ export default function ExploreScreen() {
 
   const [query, setQuery] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [radius, setRadius] = useState<number>(5)
+  const [radius, setRadius] = useState<Radius>(5)
   const [categories, setCategories] = useState<BagCategory[]>([])
   const [types, setTypes] = useState<RestaurantType[]>([])
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
@@ -75,6 +76,10 @@ export default function ExploreScreen() {
     return () => clearTimeout(hide)
   }, [push])
 
+  // Con búsqueda activa el usuario quiere ENCONTRAR un comercio: se ignoran
+  // el radio y la disponibilidad (los no reservables salen atenuados).
+  const hasQuery = query.trim().length > 0
+
   const feed = useMemo(() => {
     const items = bags
       .map((bag) => {
@@ -87,9 +92,9 @@ export default function ExploreScreen() {
           status: pickupStatus(bag),
         }
       })
-      // Ventana vencida: la oferta desaparece del feed (US3)
-      .filter((i) => i.status !== 'expired')
-      .filter((i) => i.distanceKm <= radius)
+      .filter(
+        (i) => hasQuery || radius === 'all' || i.distanceKm <= radius,
+      )
       .filter(
         (i) => categories.length === 0 || categories.includes(i.bag.category),
       )
@@ -101,7 +106,7 @@ export default function ExploreScreen() {
       )
       .filter((i) => !onlyFavorites || favorites.includes(i.restaurant.id))
       .filter((i) => {
-        if (!query.trim()) return true
+        if (!hasQuery) return true
         const q = query.toLowerCase()
         return (
           i.restaurant.name.toLowerCase().includes(q) ||
@@ -110,19 +115,27 @@ export default function ExploreScreen() {
         )
       })
 
-    // Prioridad: alineadas a preferencias > con alertas > agotadas; luego distancia
-    const rank = (i: (typeof items)[number]) => {
-      if (i.bag.quantity === 0) return 2
-      return i.match.aligned ? 0 : 1
-    }
-    return items.sort((a, b) => {
-      const r = rank(a) - rank(b)
-      if (r !== 0) return r
-      const fav = Number(b.match.favoriteCategory) - Number(a.match.favoriteCategory)
-      if (fav !== 0) return fav
-      return a.distanceKm - b.distanceKm
-    })
-  }, [location, prefs, radius, categories, types, timeSlots, onlyFavorites, favorites, query])
+    // Reservables: alineadas a preferencias primero, luego con alertas; por distancia.
+    // No reservables (agotadas o ventana vencida, US3): sección aparte, atenuadas.
+    const isUnavailable = (i: (typeof items)[number]) =>
+      i.bag.quantity === 0 || i.status === 'expired'
+
+    const available = items
+      .filter((i) => !isUnavailable(i))
+      .sort((a, b) => {
+        const r = Number(!a.match.aligned) - Number(!b.match.aligned)
+        if (r !== 0) return r
+        const fav =
+          Number(b.match.favoriteCategory) - Number(a.match.favoriteCategory)
+        if (fav !== 0) return fav
+        return a.distanceKm - b.distanceKm
+      })
+    const unavailable = items
+      .filter(isUnavailable)
+      .sort((a, b) => a.distanceKm - b.distanceKm)
+
+    return { available, unavailable }
+  }, [location, prefs, radius, categories, types, timeSlots, onlyFavorites, favorites, query, hasQuery])
 
   const activeFilters =
     categories.length + types.length + timeSlots.length +
@@ -170,7 +183,8 @@ export default function ExploreScreen() {
               {location.source === 'gps'
                 ? 'Tu ubicación actual'
                 : 'Miraflores (ubicación de referencia)'}
-              {' · '}radio {radius} km
+              {' · '}
+              {radius === 'all' ? 'toda la ciudad' : `radio ${radius} km`}
             </p>
           </div>
           <button
@@ -197,7 +211,7 @@ export default function ExploreScreen() {
 
       {/* Feed */}
       <div className="space-y-4 p-5 pt-1">
-        {feed.length === 0 ? (
+        {feed.available.length === 0 && feed.unavailable.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-16 text-center">
             <span className="text-4xl">🔍</span>
             <p className="font-semibold text-neutral-700">
@@ -207,17 +221,44 @@ export default function ExploreScreen() {
               Prueba ampliar el radio de distancia o quitar algún filtro.
             </p>
           </div>
-        ) : (
-          feed.map((item) => (
-            <BagCard
-              key={item.bag.id}
-              bag={item.bag}
-              restaurant={item.restaurant}
-              distanceKm={item.distanceKm}
-              match={item.match}
-              soldOut={item.bag.quantity === 0}
-            />
-          ))
+        )}
+
+        {feed.available.map((item) => (
+          <BagCard
+            key={item.bag.id}
+            bag={item.bag}
+            restaurant={item.restaurant}
+            distanceKm={item.distanceKm}
+            match={item.match}
+          />
+        ))}
+
+        {feed.unavailable.length > 0 && (
+          <>
+            <div className="pt-2">
+              <h2 className="font-display text-base font-extrabold text-neutral-700">
+                Ya no disponibles hoy
+              </h2>
+              <p className="text-xs text-neutral-400">
+                Márcalos como favoritos ❤️ y te avisaremos cuando publiquen
+                nuevas bolsas.
+              </p>
+            </div>
+            {feed.unavailable.map((item) => (
+              <BagCard
+                key={item.bag.id}
+                bag={item.bag}
+                restaurant={item.restaurant}
+                distanceKm={item.distanceKm}
+                match={item.match}
+                unavailableLabel={
+                  item.bag.quantity === 0
+                    ? 'Agotado'
+                    : 'Recojo finalizado por hoy'
+                }
+              />
+            ))}
+          </>
         )}
       </div>
 
@@ -232,14 +273,14 @@ export default function ExploreScreen() {
             <h3 className="mb-2 text-sm font-bold text-neutral-700">
               Distancia máxima
             </h3>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {radiusOptions.map((km) => (
                 <Chip
                   key={km}
                   selected={radius === km}
                   onToggle={() => setRadius(km)}
                 >
-                  {km} km
+                  {km === 'all' ? 'Todos' : `${km} km`}
                 </Chip>
               ))}
             </div>
@@ -320,7 +361,8 @@ export default function ExploreScreen() {
               Limpiar
             </Button>
             <Button fullWidth onClick={() => setFiltersOpen(false)}>
-              Ver {feed.length} bolsas
+              Ver {feed.available.length}{' '}
+              {feed.available.length === 1 ? 'bolsa' : 'bolsas'}
             </Button>
           </div>
         </div>

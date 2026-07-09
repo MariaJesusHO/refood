@@ -14,7 +14,8 @@ interface BagCardProps {
   restaurant: Restaurant
   distanceKm: number
   match: BagMatch
-  soldOut?: boolean
+  /** Texto cuando la bolsa no es reservable (ej. "Agotado", "Recojo finalizado") */
+  unavailableLabel?: string
 }
 
 export default function BagCard({
@@ -22,7 +23,7 @@ export default function BagCard({
   restaurant,
   distanceKm,
   match,
-  soldOut,
+  unavailableLabel,
 }: BagCardProps) {
   const navigate = useNavigate()
   const favorites = useActivity((s) => s.favorites)
@@ -35,7 +36,7 @@ export default function BagCard({
       whileTap={{ scale: 0.98 }}
       onClick={() => navigate(`/restaurante/${restaurant.id}`)}
       className={`cursor-pointer overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-neutral-900/5 ${
-        soldOut ? 'opacity-60 saturate-50' : ''
+        unavailableLabel ? 'opacity-60 saturate-50' : ''
       }`}
     >
       <div className="relative h-32">
@@ -48,14 +49,17 @@ export default function BagCard({
         <div className="absolute left-3 top-3">
           <Badge
             variant={
-              soldOut ? 'neutral' : bag.quantity <= 2 ? 'warning' : 'success'
+              unavailableLabel
+                ? 'neutral'
+                : bag.quantity <= 2
+                  ? 'warning'
+                  : 'success'
             }
           >
-            {soldOut
-              ? 'Agotado'
-              : bag.quantity <= 2
+            {unavailableLabel ??
+              (bag.quantity <= 2
                 ? `¡Quedan ${bag.quantity}!`
-                : `${bag.quantity} disponibles`}
+                : `${bag.quantity} disponibles`)}
           </Badge>
         </div>
         <button

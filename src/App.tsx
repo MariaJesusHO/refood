@@ -4,6 +4,7 @@ import AppShell from './layouts/AppShell'
 import BusinessLayout from './layouts/BusinessLayout'
 import ExploreScreen from './screens/app/ExploreScreen'
 import RestaurantScreen from './screens/app/RestaurantScreen'
+import BookingScreen from './screens/app/BookingScreen'
 import MapScreen from './screens/app/MapScreen'
 import OrdersScreen from './screens/app/OrdersScreen'
 import ProfileScreen from './screens/app/ProfileScreen'
@@ -27,6 +28,7 @@ function App() {
         <Route element={<AppShell />}>
           <Route index element={<ExploreScreen />} />
           <Route path="restaurante/:id" element={<RestaurantScreen />} />
+          <Route path="reserva/:bagId" element={<BookingScreen />} />
           <Route path="mapa" element={<MapScreen />} />
           <Route path="pedidos" element={<OrdersScreen />} />
           <Route path="perfil" element={<ProfileScreen />} />
