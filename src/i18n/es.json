@@ -1,0 +1,33 @@
+{
+  "common": {
+    "appName": "ReFood Perú",
+    "continue": "Continuar",
+    "skip": "Omitir",
+    "back": "Atrás",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "seeAll": "Ver todo",
+    "soles": "S/"
+  },
+  "tabs": {
+    "explore": "Explorar",
+    "map": "Mapa",
+    "orders": "Pedidos",
+    "profile": "Perfil"
+  },
+  "badges": {
+    "available": "Disponible",
+    "lastUnits": "Últimas unidades",
+    "soldOut": "Agotado",
+    "verified": "Verificado DIGESA",
+    "vegetarian": "Vegetariano",
+    "vegan": "Vegano",
+    "glutenFree": "Sin gluten",
+    "lactoseFree": "Sin lactosa",
+    "containsAllergen": "Contiene {{allergen}}",
+    "notPreferred": "Fuera de tus preferencias",
+    "surprise": "Contenido variable"
+  }
+}
