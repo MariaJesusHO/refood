@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import PhonePortal from './PhonePortal'
 
 interface BottomSheetProps {
   open: boolean
@@ -16,7 +17,8 @@ export default function BottomSheet({
   children,
 }: BottomSheetProps) {
   return (
-    <AnimatePresence>
+    <PhonePortal>
+      <AnimatePresence>
       {open && (
         <>
           <motion.div
@@ -43,6 +45,7 @@ export default function BottomSheet({
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+      </AnimatePresence>
+    </PhonePortal>
   )
 }

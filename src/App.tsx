@@ -2,7 +2,8 @@ import { Routes, Route } from 'react-router-dom'
 import MobileLayout from './layouts/MobileLayout'
 import AppShell from './layouts/AppShell'
 import BusinessLayout from './layouts/BusinessLayout'
-import HomeScreen from './screens/app/HomeScreen'
+import ExploreScreen from './screens/app/ExploreScreen'
+import RestaurantScreen from './screens/app/RestaurantScreen'
 import MapScreen from './screens/app/MapScreen'
 import OrdersScreen from './screens/app/OrdersScreen'
 import ProfileScreen from './screens/app/ProfileScreen'
@@ -24,7 +25,8 @@ function App() {
 
         {/* Authenticated area with tab bar */}
         <Route element={<AppShell />}>
-          <Route index element={<HomeScreen />} />
+          <Route index element={<ExploreScreen />} />
+          <Route path="restaurante/:id" element={<RestaurantScreen />} />
           <Route path="mapa" element={<MapScreen />} />
           <Route path="pedidos" element={<OrdersScreen />} />
           <Route path="perfil" element={<ProfileScreen />} />
