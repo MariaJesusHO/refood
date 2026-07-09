@@ -1,0 +1,291 @@
+import { useRef, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { QRCodeSVG } from 'qrcode.react'
+import {
+  Camera,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  ScanLine,
+  Star,
+} from 'lucide-react'
+import { bags } from '../../data/bags'
+import { restaurants } from '../../data/restaurants'
+import { formatWindow } from '../../lib/pickup'
+import { useActivity, paymentMethodLabels } from '../../store/activity'
+import ScreenHeader from '../../components/ui/ScreenHeader'
+import Card from '../../components/ui/Card'
+import Badge from '../../components/ui/Badge'
+import Button from '../../components/ui/Button'
+import BottomSheet from '../../components/ui/BottomSheet'
+
+export default function OrderDetailScreen() {
+  const { orderId } = useParams()
+  const order = useActivity((s) => s.orders.find((o) => o.id === orderId))
+  const markPickedUp = useActivity((s) => s.markPickedUp)
+  const addReview = useActivity((s) => s.addReview)
+  const addComplaint = useActivity((s) => s.addComplaint)
+
+  const [rating, setRating] = useState(0)
+  const [reviewText, setReviewText] = useState('')
+  const [complaintOpen, setComplaintOpen] = useState(false)
+  const [complaintText, setComplaintText] = useState('')
+  const [photoName, setPhotoName] = useState<string | undefined>()
+  const [photoPreview, setPhotoPreview] = useState<string | undefined>()
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  if (!order) {
+    return (
+      <div className="p-8 text-center text-sm text-neutral-500">
+        Pedido no encontrado.
+      </div>
+    )
+  }
+
+  const bag = bags.find((b) => b.id === order.bagId)!
+  const restaurant = restaurants.find((r) => r.id === order.restaurantId)!
+  const active = order.status === 'reserved'
+
+  return (
+    <div className="pb-8">
+      <ScreenHeader title={`Pedido ${order.id}`} back />
+      <div className="space-y-4 p-5 pt-2">
+        {/* Ticket QR */}
+        {active ? (
+          <Card className="flex flex-col items-center text-center">
+            <p className="text-sm font-semibold text-neutral-600">
+              Muestra este código al recoger
+            </p>
+            <div className="my-3">
+              <QRCodeSVG value={`REFOOD|${order.id}`} size={160} />
+            </div>
+            <p className="font-display text-lg font-extrabold tracking-widest">
+              {order.id}
+            </p>
+            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+              {order.paymentMethod === 'pickup' ? (
+                <>
+                  <Badge variant="warning">
+                    Pago pendiente: S/ {order.total.toFixed(2)}
+                  </Badge>
+                  {order.cashAmount && (
+                    <Badge variant="neutral">
+                      Pagarás con S/ {order.cashAmount} · vuelto S/{' '}
+                      {(order.cashAmount - order.total).toFixed(2)}
+                    </Badge>
+                  )}
+                </>
+              ) : (
+                <Badge variant="success">
+                  Pagado con {paymentMethodLabels[order.paymentMethod]}
+                </Badge>
+              )}
+            </div>
+          </Card>
+        ) : (
+          <Card className="flex items-center gap-3 bg-brand-50">
+            <CheckCircle2 size={28} className="shrink-0 text-brand-600" />
+            <div>
+              <p className="font-display font-extrabold text-brand-800">
+                Bolsa recogida
+              </p>
+              <p className="text-xs text-brand-700/70">
+                {order.pickedUpAt &&
+                  new Intl.DateTimeFormat('es-PE', {
+                    day: 'numeric',
+                    month: 'long',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                  }).format(new Date(order.pickedUpAt))}{' '}
+                · Pagado con {paymentMethodLabels[order.paymentMethod]}
+              </p>
+            </div>
+          </Card>
+        )}
+
+        {/* Resumen */}
+        <Card className="space-y-1.5">
+          <h2 className="font-display font-extrabold">
+            {order.quantity} × {bag.title}
+          </h2>
+          <p className="flex items-center gap-1 text-sm text-neutral-500">
+            <MapPin size={13} className="shrink-0 text-brand-600" />
+            {restaurant.name} · {restaurant.branch} — {restaurant.address}
+          </p>
+          <p className="flex items-center gap-1 text-sm text-neutral-500">
+            <Clock size={13} className="shrink-0 text-brand-600" />
+            Ventana de recojo: {formatWindow(bag)}
+          </p>
+          <p className="border-t border-neutral-100 pt-2 text-right font-display font-extrabold text-brand-700">
+            Total S/ {order.total.toFixed(2)}
+          </p>
+        </Card>
+
+        {/* Simulación de validación (el lado del comercio llega en el Paso 12) */}
+        {active && (
+          <Button fullWidth variant="secondary" onClick={() => markPickedUp(order.id)}>
+            <ScanLine size={18} />
+            Simular escaneo del QR en el local
+          </Button>
+        )}
+
+        {/* Reseña tras el recojo */}
+        {!active && !order.review && (
+          <Card className="space-y-3">
+            <h3 className="font-display font-extrabold">
+              ¿Qué te pareció tu bolsa?
+            </h3>
+            <div className="flex justify-center gap-1.5">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <motion.button
+                  key={i}
+                  type="button"
+                  whileTap={{ scale: 0.85 }}
+                  onClick={() => setRating(i)}
+                  aria-label={`${i} estrellas`}
+                >
+                  <Star
+                    size={30}
+                    className={
+                      i <= rating
+                        ? 'fill-amber-400 text-amber-400'
+                        : 'fill-neutral-200 text-neutral-200'
+                    }
+                  />
+                </motion.button>
+              ))}
+            </div>
+            <textarea
+              value={reviewText}
+              onChange={(e) => setReviewText(e.target.value)}
+              placeholder="Cuéntales a otros usuarios qué trajo tu bolsa y cómo fue el recojo..."
+              rows={3}
+              className="w-full resize-none rounded-2xl border border-neutral-200 bg-white p-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+            />
+            <Button
+              fullWidth
+              disabled={rating === 0}
+              onClick={() => addReview(order.id, rating, reviewText.trim())}
+            >
+              Publicar reseña
+            </Button>
+          </Card>
+        )}
+
+        {!active && order.review && (
+          <Card className="space-y-1.5 bg-brand-50">
+            <p className="flex items-center gap-1 text-sm font-bold text-brand-800">
+              <CheckCircle2 size={15} /> Tu reseña fue publicada
+            </p>
+            <span className="inline-flex gap-0.5">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Star
+                  key={i}
+                  size={14}
+                  className={
+                    i <= order.review!.rating
+                      ? 'fill-amber-400 text-amber-400'
+                      : 'fill-neutral-200 text-neutral-200'
+                  }
+                />
+              ))}
+            </span>
+            {order.review.text && (
+              <p className="text-sm text-neutral-600">{order.review.text}</p>
+            )}
+          </Card>
+        )}
+
+        {/* Reclamo con foto (US4) */}
+        {!active &&
+          (order.complaint ? (
+            <Card className="space-y-1 border border-red-100 bg-red-50">
+              <p className="text-sm font-bold text-red-700">
+                Reclamo enviado al local
+              </p>
+              <p className="text-sm text-red-600/80">{order.complaint.text}</p>
+              {order.complaint.photoName && (
+                <p className="flex items-center gap-1 text-xs text-red-500">
+                  <Camera size={12} /> {order.complaint.photoName}
+                </p>
+              )}
+              <p className="text-xs text-red-400">
+                El administrador de {restaurant.name} recibió una alerta y te
+                responderá pronto.
+              </p>
+            </Card>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setComplaintOpen(true)}
+              className="w-full text-center text-sm font-semibold text-neutral-400 underline-offset-2 hover:underline"
+            >
+              ¿Tuviste un problema con tu bolsa? Envía un reclamo
+            </button>
+          ))}
+      </div>
+
+      {/* Sheet de reclamo */}
+      <BottomSheet
+        open={complaintOpen}
+        onClose={() => setComplaintOpen(false)}
+        title="Enviar reclamo"
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-neutral-500">
+            Describe el problema y adjunta una foto. El local recibirá una
+            alerta urgente para resolverlo (reembolso o aclaración).
+          </p>
+          <textarea
+            value={complaintText}
+            onChange={(e) => setComplaintText(e.target.value)}
+            placeholder="Ej.: la bolsa llegó incompleta, un producto estaba en mal estado..."
+            rows={3}
+            className="w-full resize-none rounded-2xl border border-neutral-200 bg-white p-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+          />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (file) {
+                setPhotoName(file.name)
+                setPhotoPreview(URL.createObjectURL(file))
+              }
+            }}
+          />
+          {photoPreview ? (
+            <div className="flex items-center gap-3">
+              <img
+                src={photoPreview}
+                alt="Foto adjunta"
+                className="h-16 w-16 rounded-2xl object-cover"
+              />
+              <p className="min-w-0 flex-1 truncate text-xs text-neutral-500">
+                {photoName}
+              </p>
+            </div>
+          ) : (
+            <Button variant="outline" fullWidth onClick={() => fileRef.current?.click()}>
+              <Camera size={18} /> Adjuntar foto
+            </Button>
+          )}
+          <Button
+            fullWidth
+            variant="danger"
+            disabled={complaintText.trim().length < 5}
+            onClick={() => {
+              addComplaint(order.id, complaintText.trim(), photoName)
+              setComplaintOpen(false)
+            }}
+          >
+            Enviar reclamo al local
+          </Button>
+        </div>
+      </BottomSheet>
+    </div>
+  )
+}

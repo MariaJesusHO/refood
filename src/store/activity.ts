@@ -45,6 +45,11 @@ interface ActivityState {
   addOrder: (
     order: Omit<Order, 'id' | 'createdAt' | 'status'>,
   ) => Order
+  /** Simula la validación del QR en el local (US8) */
+  markPickedUp: (orderId: string) => void
+  addReview: (orderId: string, rating: number, text: string) => void
+  /** Reclamo con foto para el comercio (US4) */
+  addComplaint: (orderId: string, text: string, photoName?: string) => void
 }
 
 function orderCode(): string {
@@ -82,6 +87,33 @@ export const useActivity = create<ActivityState>()(
         set((s) => ({ orders: [created, ...s.orders] }))
         return created
       },
+      markPickedUp: (orderId) =>
+        set((s) => ({
+          orders: s.orders.map((o) =>
+            o.id === orderId
+              ? { ...o, status: 'picked_up', pickedUpAt: new Date().toISOString() }
+              : o,
+          ),
+        })),
+      addReview: (orderId, rating, text) =>
+        set((s) => ({
+          orders: s.orders.map((o) =>
+            o.id === orderId
+              ? { ...o, review: { rating, text, date: new Date().toISOString() } }
+              : o,
+          ),
+        })),
+      addComplaint: (orderId, text, photoName) =>
+        set((s) => ({
+          orders: s.orders.map((o) =>
+            o.id === orderId
+              ? {
+                  ...o,
+                  complaint: { text, photoName, date: new Date().toISOString() },
+                }
+              : o,
+          ),
+        })),
     }),
     { name: 'refood-activity' },
   ),

@@ -7,6 +7,7 @@ import RestaurantScreen from './screens/app/RestaurantScreen'
 import BookingScreen from './screens/app/BookingScreen'
 import MapScreen from './screens/app/MapScreen'
 import OrdersScreen from './screens/app/OrdersScreen'
+import OrderDetailScreen from './screens/app/OrderDetailScreen'
 import ProfileScreen from './screens/app/ProfileScreen'
 import AuthScreen from './screens/app/AuthScreen'
 import OnboardingScreen from './screens/app/OnboardingScreen'
@@ -31,6 +32,7 @@ function App() {
           <Route path="reserva/:bagId" element={<BookingScreen />} />
           <Route path="mapa" element={<MapScreen />} />
           <Route path="pedidos" element={<OrdersScreen />} />
+          <Route path="pedidos/:orderId" element={<OrderDetailScreen />} />
           <Route path="perfil" element={<ProfileScreen />} />
         </Route>
 

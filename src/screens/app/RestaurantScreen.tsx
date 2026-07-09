@@ -25,6 +25,7 @@ import { withRemaining } from '../../lib/orders'
 import { useUserLocation } from '../../lib/useUserLocation'
 import { usePrefs } from '../../store/prefs'
 import { useActivity } from '../../store/activity'
+import { useSession } from '../../store/session'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -71,6 +72,7 @@ export default function RestaurantScreen() {
   const favorites = useActivity((s) => s.favorites)
   const toggleFavorite = useActivity((s) => s.toggleFavorite)
   const orders = useActivity((s) => s.orders)
+  const user = useSession((s) => s.user)
 
   const restaurant = restaurants.find((r) => r.id === id)
   if (!restaurant) {
@@ -85,7 +87,19 @@ export default function RestaurantScreen() {
   const restaurantBags = bags
     .filter((b) => b.restaurantId === restaurant.id)
     .map((b) => withRemaining(b, orders))
-  const reviews = reviewsByRestaurant(restaurant.id)
+  // Reseñas del usuario en esta sesión + reseñas de prueba
+  const sessionReviews = orders
+    .filter((o) => o.restaurantId === restaurant.id && o.review)
+    .map((o) => ({
+      id: `session-${o.id}`,
+      restaurantId: restaurant.id,
+      userName: user?.name ?? 'Tú',
+      rating: o.review!.rating,
+      date: o.review!.date.slice(0, 10),
+      text: o.review!.text || 'Sin comentario.',
+      reply: undefined,
+    }))
+  const reviews = [...sessionReviews, ...reviewsByRestaurant(restaurant.id)]
   const km = haversineKm(location, restaurant)
 
   return (
