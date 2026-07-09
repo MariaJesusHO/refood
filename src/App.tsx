@@ -1,7 +1,12 @@
 import { Routes, Route } from 'react-router-dom'
 import MobileLayout from './layouts/MobileLayout'
+import AppShell from './layouts/AppShell'
 import BusinessLayout from './layouts/BusinessLayout'
 import HomeScreen from './screens/app/HomeScreen'
+import MapScreen from './screens/app/MapScreen'
+import OrdersScreen from './screens/app/OrdersScreen'
+import ProfileScreen from './screens/app/ProfileScreen'
+import AuthScreen from './screens/app/AuthScreen'
 import BusinessHome from './screens/business/BusinessHome'
 import UIGallery from './screens/dev/UIGallery'
 import DataPreview from './screens/dev/DataPreview'
@@ -11,7 +16,16 @@ function App() {
     <Routes>
       {/* Consumer mobile app (PWA) */}
       <Route path="/" element={<MobileLayout />}>
-        <Route index element={<HomeScreen />} />
+        <Route path="auth" element={<AuthScreen />} />
+
+        {/* Authenticated area with tab bar */}
+        <Route element={<AppShell />}>
+          <Route index element={<HomeScreen />} />
+          <Route path="mapa" element={<MapScreen />} />
+          <Route path="pedidos" element={<OrdersScreen />} />
+          <Route path="perfil" element={<ProfileScreen />} />
+        </Route>
+
         {/* Temporary review screens */}
         <Route path="dev/ui" element={<UIGallery />} />
         <Route path="dev/data" element={<DataPreview />} />
