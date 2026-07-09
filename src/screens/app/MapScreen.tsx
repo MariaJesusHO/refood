@@ -9,7 +9,9 @@ import { bags } from '../../data/bags'
 import type { Restaurant } from '../../data/types'
 import { formatDistance, haversineKm } from '../../lib/geo'
 import { formatWindow, isBookable } from '../../lib/pickup'
+import { withRemaining } from '../../lib/orders'
 import { useUserLocation } from '../../lib/useUserLocation'
+import { useActivity, type Order } from '../../store/activity'
 import Badge from '../../components/ui/Badge'
 
 type PinStatus = 'available' | 'low' | 'unavailable'
@@ -21,8 +23,14 @@ const pinColors: Record<PinStatus, string> = {
 }
 
 /** Estado del pin según las bolsas reservables del comercio (US12) */
-function restaurantStatus(r: Restaurant): { status: PinStatus; count: number } {
-  const active = bags.filter((b) => b.restaurantId === r.id && isBookable(b))
+function restaurantStatus(
+  r: Restaurant,
+  orders: Order[],
+): { status: PinStatus; count: number } {
+  const active = bags
+    .filter((b) => b.restaurantId === r.id)
+    .map((b) => withRemaining(b, orders))
+    .filter((b) => isBookable(b))
   const count = active.reduce((sum, b) => sum + b.quantity, 0)
   if (count >= 3) return { status: 'available', count }
   if (count >= 1) return { status: 'low', count }
@@ -65,22 +73,25 @@ function DeselectOnMapClick({ onDeselect }: { onDeselect: () => void }) {
 export default function MapScreen() {
   const location = useUserLocation()
   const navigate = useNavigate()
+  const orders = useActivity((s) => s.orders)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const pins = useMemo(
     () =>
       restaurants.map((r) => ({
         restaurant: r,
-        ...restaurantStatus(r),
+        ...restaurantStatus(r, orders),
         distanceKm: haversineKm(location, r),
       })),
-    [location],
+    [location, orders],
   )
 
   const selected = pins.find((p) => p.restaurant.id === selectedId)
   const selectedBag = selected
     ? bags
-        .filter((b) => b.restaurantId === selected.restaurant.id && isBookable(b))
+        .filter((b) => b.restaurantId === selected.restaurant.id)
+        .map((b) => withRemaining(b, orders))
+        .filter((b) => isBookable(b))
         .sort((a, b) => a.price - b.price)[0]
     : undefined
 

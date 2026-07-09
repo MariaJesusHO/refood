@@ -21,6 +21,7 @@ import { reviewsByRestaurant } from '../../data/reviews'
 import { formatDistance, haversineKm } from '../../lib/geo'
 import { formatWindow, isBookable, pickupStatus } from '../../lib/pickup'
 import { matchBag } from '../../lib/preferences'
+import { withRemaining } from '../../lib/orders'
 import { useUserLocation } from '../../lib/useUserLocation'
 import { usePrefs } from '../../store/prefs'
 import { useActivity } from '../../store/activity'
@@ -69,6 +70,7 @@ export default function RestaurantScreen() {
   const prefs = usePrefs()
   const favorites = useActivity((s) => s.favorites)
   const toggleFavorite = useActivity((s) => s.toggleFavorite)
+  const orders = useActivity((s) => s.orders)
 
   const restaurant = restaurants.find((r) => r.id === id)
   if (!restaurant) {
@@ -80,7 +82,9 @@ export default function RestaurantScreen() {
   }
 
   const isFavorite = favorites.includes(restaurant.id)
-  const restaurantBags = bags.filter((b) => b.restaurantId === restaurant.id)
+  const restaurantBags = bags
+    .filter((b) => b.restaurantId === restaurant.id)
+    .map((b) => withRemaining(b, orders))
   const reviews = reviewsByRestaurant(restaurant.id)
   const km = haversineKm(location, restaurant)
 

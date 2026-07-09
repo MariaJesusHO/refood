@@ -1,13 +1,58 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+export type PaymentMethod = 'yape' | 'plin' | 'card' | 'applepay' | 'pickup'
+
+export const paymentMethodLabels: Record<PaymentMethod, string> = {
+  yape: 'Yape',
+  plin: 'Plin',
+  card: 'Tarjeta de crédito o débito',
+  applepay: 'Apple Pay',
+  pickup: 'Pago al recoger',
+}
+
+export interface Order {
+  /** Código corto de recojo, ej. RF-8F3K2 (contenido del QR) */
+  id: string
+  bagId: string
+  restaurantId: string
+  quantity: number
+  total: number
+  paymentMethod: PaymentMethod
+  /**
+   * Solo para pago al recoger con efectivo: con cuánto pagará el usuario,
+   * para que el local prepare el vuelto. undefined = monto exacto o
+   * pago digital en el local.
+   */
+  cashAmount?: number
+  status: 'reserved' | 'picked_up'
+  createdAt: string
+  pickedUpAt?: string
+  /** Reseña del usuario tras el recojo (Paso 10) */
+  review?: { rating: number; text: string; date: string }
+  /** Reclamo con foto (US4, Paso 10) */
+  complaint?: { text: string; photoName?: string; date: string }
+}
+
 interface ActivityState {
   /** IDs de restaurantes favoritos */
   favorites: string[]
   /** true cuando ya se mostró la notificación push simulada de esta sesión */
   pushShown: boolean
+  orders: Order[]
   toggleFavorite: (restaurantId: string) => void
   markPushShown: () => void
+  addOrder: (
+    order: Omit<Order, 'id' | 'createdAt' | 'status'>,
+  ) => Order
+}
+
+function orderCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  return `RF-${Array.from(
+    { length: 5 },
+    () => chars[Math.floor(Math.random() * chars.length)],
+  ).join('')}`
 }
 
 /**
@@ -19,6 +64,7 @@ export const useActivity = create<ActivityState>()(
     (set) => ({
       favorites: [],
       pushShown: false,
+      orders: [],
       toggleFavorite: (id) =>
         set((s) => ({
           favorites: s.favorites.includes(id)
@@ -26,6 +72,16 @@ export const useActivity = create<ActivityState>()(
             : [...s.favorites, id],
         })),
       markPushShown: () => set({ pushShown: true }),
+      addOrder: (order) => {
+        const created: Order = {
+          ...order,
+          id: orderCode(),
+          createdAt: new Date().toISOString(),
+          status: 'reserved',
+        }
+        set((s) => ({ orders: [created, ...s.orders] }))
+        return created
+      },
     }),
     { name: 'refood-activity' },
   ),

@@ -7,6 +7,7 @@ import { bags, categoryLabels } from '../../data/bags'
 import type { BagCategory, RestaurantType } from '../../data/types'
 import { haversineKm } from '../../lib/geo'
 import { pickupStatus } from '../../lib/pickup'
+import { withRemaining } from '../../lib/orders'
 import { matchBag } from '../../lib/preferences'
 import { useUserLocation } from '../../lib/useUserLocation'
 import { usePrefs } from '../../store/prefs'
@@ -38,7 +39,7 @@ function bagTimeSlot(start: string): TimeSlot {
 export default function ExploreScreen() {
   const user = useSession((s) => s.user)
   const prefs = usePrefs()
-  const { favorites, pushShown, markPushShown } = useActivity()
+  const { favorites, pushShown, markPushShown, orders } = useActivity()
   const location = useUserLocation()
   const navigate = useNavigate()
 
@@ -82,7 +83,8 @@ export default function ExploreScreen() {
 
   const feed = useMemo(() => {
     const items = bags
-      .map((bag) => {
+      .map((rawBag) => {
+        const bag = withRemaining(rawBag, orders)
         const restaurant = restaurants.find((r) => r.id === bag.restaurantId)!
         return {
           bag,
@@ -135,7 +137,7 @@ export default function ExploreScreen() {
       .sort((a, b) => a.distanceKm - b.distanceKm)
 
     return { available, unavailable }
-  }, [location, prefs, radius, categories, types, timeSlots, onlyFavorites, favorites, query, hasQuery])
+  }, [location, prefs, radius, categories, types, timeSlots, onlyFavorites, favorites, query, hasQuery, orders])
 
   const activeFilters =
     categories.length + types.length + timeSlots.length +
