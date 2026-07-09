@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+@theme {
+  /* ReFood brand palette — eco green with warm accents */
+  --color-brand-50: #f0faf1;
+  --color-brand-100: #dcf3de;
+  --color-brand-200: #bbe6c1;
+  --color-brand-300: #8dd29a;
+  --color-brand-400: #57b76c;
+  --color-brand-500: #339c4b;
+  --color-brand-600: #16a34a;
+  --color-brand-700: #1d6432;
+  --color-brand-800: #1a502b;
+  --color-brand-900: #164224;
+  --color-cream: #f8faf7;
+  --color-accent-400: #fbbf24;
+  --color-accent-500: #f59e0b;
+
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Nunito', 'Inter', system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-cream text-neutral-900 font-sans antialiased;
+  overscroll-behavior-y: none;
+}

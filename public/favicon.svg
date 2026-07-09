@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#16a34a"/>
+  <!-- shopping bag -->
+  <path d="M18 24h28l-2.5 26a4 4 0 0 1-4 3.6H24.5a4 4 0 0 1-4-3.6L18 24z" fill="#f8faf7"/>
+  <path d="M25 24v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#f8faf7" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- leaf -->
+  <path d="M32 46c-4-6 0-13 9-14-1 9-4 14-9 14z" fill="#16a34a"/>
+  <path d="M32 46c2-5 5-9 8-11" fill="none" stroke="#dcf3de" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
