@@ -1,5 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { usePrefs } from './prefs'
+import { useActivity } from './activity'
 
 export type AuthMethod = 'email' | 'phone' | 'google' | 'apple'
 
@@ -14,8 +16,13 @@ interface SessionState {
   user: SessionUser | null
   /** true cuando el usuario ya vio el onboarding en esta sesión */
   onboarded: boolean
-  signIn: (user: Omit<SessionUser, 'id'>) => void
+  /** El onboarding solo se muestra en el flujo de registro */
+  signIn: (
+    user: Omit<SessionUser, 'id'>,
+    opts?: { isRegister?: boolean },
+  ) => void
   completeOnboarding: () => void
+  updateName: (name: string) => void
   logout: () => void
 }
 
@@ -28,11 +35,19 @@ export const useSession = create<SessionState>()(
     (set) => ({
       user: null,
       onboarded: false,
-      signIn: (user) =>
-        set({ user: { ...user, id: crypto.randomUUID() }, onboarded: false }),
+      signIn: (user, opts) =>
+        set({
+          user: { ...user, id: crypto.randomUUID() },
+          onboarded: !opts?.isRegister,
+        }),
       completeOnboarding: () => set({ onboarded: true }),
+      updateName: (name) =>
+        set((s) => (s.user ? { user: { ...s.user, name } } : s)),
       logout: () => {
-        // Al cerrar sesión se limpia toda la data guardada del usuario
+        // Al cerrar sesión se limpia toda la data del usuario: estado en
+        // memoria de los otros stores y sus copias persistidas.
+        usePrefs.getState().reset()
+        useActivity.getState().reset()
         localStorage.removeItem('refood-prefs')
         localStorage.removeItem('refood-activity')
         set({ user: null, onboarded: false })

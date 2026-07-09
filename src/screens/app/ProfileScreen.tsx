@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
+  Check,
   ChevronRight,
   Leaf,
   LogOut,
   Mail,
+  Pencil,
   Smartphone,
   UtensilsCrossed,
 } from 'lucide-react'
@@ -28,6 +31,9 @@ const methodLabels = {
 export default function ProfileScreen() {
   const user = useSession((s) => s.user)
   const logout = useSession((s) => s.logout)
+  const updateName = useSession((s) => s.updateName)
+  const [editingName, setEditingName] = useState(false)
+  const [nameDraft, setNameDraft] = useState('')
   const { diet, allergensToAvoid } = usePrefs()
   const orders = useActivity((s) => s.orders)
   const catalog = useCatalog()
@@ -58,10 +64,50 @@ export default function ProfileScreen() {
               .join('')
               .toUpperCase()}
           </div>
-          <div className="min-w-0">
-            <h2 className="truncate font-display text-lg font-extrabold">
-              {user.name}
-            </h2>
+          <div className="min-w-0 flex-1">
+            {editingName ? (
+              <div className="flex items-center gap-2">
+                <input
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && nameDraft.trim().length >= 2) {
+                      updateName(nameDraft.trim())
+                      setEditingName(false)
+                    }
+                  }}
+                  autoFocus
+                  className="h-9 min-w-0 flex-1 rounded-xl border border-brand-300 bg-white px-2.5 font-display text-lg font-extrabold outline-none focus:ring-2 focus:ring-brand-200"
+                />
+                <button
+                  type="button"
+                  aria-label="Guardar nombre"
+                  disabled={nameDraft.trim().length < 2}
+                  onClick={() => {
+                    updateName(nameDraft.trim())
+                    setEditingName(false)
+                  }}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white disabled:opacity-30"
+                >
+                  <Check size={16} />
+                </button>
+              </div>
+            ) : (
+              <h2 className="flex items-center gap-1.5 font-display text-lg font-extrabold">
+                <span className="truncate">{user.name}</span>
+                <button
+                  type="button"
+                  aria-label="Editar nombre"
+                  onClick={() => {
+                    setNameDraft(user.name)
+                    setEditingName(true)
+                  }}
+                  className="shrink-0 rounded-full p-1.5 text-neutral-400 active:bg-neutral-100"
+                >
+                  <Pencil size={14} />
+                </button>
+              </h2>
+            )}
             <p className="flex items-center gap-1 truncate text-sm text-neutral-500">
               {user.method === 'phone' ? (
                 <Smartphone size={14} />

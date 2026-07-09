@@ -57,6 +57,7 @@ interface ActivityState {
   addComplaint: (orderId: string, text: string, photoName?: string) => void
   /** El comercio responde el reclamo desde la plataforma web */
   respondComplaint: (orderId: string, text: string) => void
+  reset: () => void
 }
 
 function orderCode(): string {
@@ -135,6 +136,7 @@ export const useActivity = create<ActivityState>()(
               : o,
           ),
         })),
+      reset: () => set({ favorites: [], pushShown: false, orders: [] }),
     }),
     { name: 'refood-activity' },
   ),

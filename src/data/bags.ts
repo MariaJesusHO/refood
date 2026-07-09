@@ -4,6 +4,41 @@ const img = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=800&q=80&auto=format&fit=crop`
 
 /**
+ * Modo demo: las ventanas de recojo se generan respecto a la hora en que se
+ * abre la app, para que el prototipo siempre tenga bolsas activas ('active'),
+ * algunas próximas ('soon') y un par ya vencidas ('past', para mostrar la
+ * sección "Ya no disponibles" y el módulo de donación).
+ */
+const nowMin = (() => {
+  const d = new Date()
+  return d.getHours() * 60 + d.getMinutes()
+})()
+
+const fmt = (m: number) => {
+  const clamped = Math.max(0, Math.min(23 * 60 + 55, Math.round(m / 5) * 5))
+  return `${String(Math.floor(clamped / 60)).padStart(2, '0')}:${String(clamped % 60).padStart(2, '0')}`
+}
+
+function demoWindow(slot: 'active' | 'soon' | 'past', durationMin = 150) {
+  if (slot === 'active') {
+    return {
+      pickupStart: fmt(nowMin - 30),
+      pickupEnd: fmt(Math.min(nowMin + durationMin, 23 * 60 + 55)),
+    }
+  }
+  if (slot === 'soon') {
+    return {
+      pickupStart: fmt(Math.min(nowMin + 120, 22 * 60)),
+      pickupEnd: fmt(Math.min(nowMin + 240, 23 * 60 + 55)),
+    }
+  }
+  return {
+    pickupStart: fmt(Math.max(nowMin - 300, 8 * 60)),
+    pickupEnd: fmt(Math.max(nowMin - 120, 9 * 60)),
+  }
+}
+
+/**
  * Bolsas sorpresa del día. El contenido es variable por naturaleza del modelo:
  * la descripción indica qué "suele traer", nunca un contenido exacto.
  * Ventanas de recojo repartidas a lo largo del día para que el prototipo
@@ -23,8 +58,7 @@ export const bags: Bag[] = [
     originalPrice: 36.0,
     price: 12.9,
     quantity: 4,
-    pickupStart: '21:00',
-    pickupEnd: '22:00',
+    ...demoWindow('active'),
     image: img('1513639776629-7b61b0ac49cb'),
     kgFood: 1.0,
     kgCo2: 2.7,
@@ -41,8 +75,7 @@ export const bags: Bag[] = [
     originalPrice: 18.0,
     price: 6.9,
     quantity: 2,
-    pickupStart: '21:00',
-    pickupEnd: '22:00',
+    ...demoWindow('active'),
     image: img('1488477181946-6428a0291777'),
     kgFood: 0.5,
     kgCo2: 1.4,
@@ -61,8 +94,7 @@ export const bags: Bag[] = [
     originalPrice: 55.0,
     price: 18.9,
     quantity: 3,
-    pickupStart: '21:30',
-    pickupEnd: '22:30',
+    ...demoWindow('active'),
     image: img('1544025162-d76694265947'),
     kgFood: 1.2,
     kgCo2: 3.2,
@@ -81,8 +113,7 @@ export const bags: Bag[] = [
     originalPrice: 42.0,
     price: 14.9,
     quantity: 0,
-    pickupStart: '21:00',
-    pickupEnd: '22:00',
+    ...demoWindow('active'),
     image: img('1565299624946-b28f40a0ae38'),
     kgFood: 1.1,
     kgCo2: 2.9,
@@ -99,8 +130,7 @@ export const bags: Bag[] = [
     originalPrice: 38.0,
     price: 12.9,
     quantity: 2,
-    pickupStart: '15:00',
-    pickupEnd: '17:00',
+    ...demoWindow('soon'),
     image: img('1565299624946-b28f40a0ae38'),
     kgFood: 1.0,
     kgCo2: 2.7,
@@ -119,8 +149,7 @@ export const bags: Bag[] = [
     originalPrice: 28.0,
     price: 9.9,
     quantity: 5,
-    pickupStart: '19:30',
-    pickupEnd: '21:00',
+    ...demoWindow('active', 120),
     image: img('1495474472287-4d71bcdd2085'),
     kgFood: 0.7,
     kgCo2: 1.9,
@@ -139,8 +168,7 @@ export const bags: Bag[] = [
     originalPrice: 45.0,
     price: 15.9,
     quantity: 3,
-    pickupStart: '15:30',
-    pickupEnd: '17:00',
+    ...demoWindow('active', 90),
     image: img('1555396273-367ea4eb4db5'),
     kgFood: 1.0,
     kgCo2: 2.7,
@@ -157,8 +185,7 @@ export const bags: Bag[] = [
     originalPrice: 24.0,
     price: 8.9,
     quantity: 1,
-    pickupStart: '19:00',
-    pickupEnd: '20:30',
+    ...demoWindow('soon'),
     image: img('1578985545062-69928b1d9587'),
     kgFood: 0.5,
     kgCo2: 1.4,
@@ -177,8 +204,7 @@ export const bags: Bag[] = [
     originalPrice: 62.0,
     price: 21.9,
     quantity: 2,
-    pickupStart: '16:00',
-    pickupEnd: '17:00',
+    ...demoWindow('past'),
     image: img('1504674900247-0877df9cc836'),
     kgFood: 1.0,
     kgCo2: 2.7,
@@ -197,8 +223,7 @@ export const bags: Bag[] = [
     originalPrice: 48.0,
     price: 16.9,
     quantity: 4,
-    pickupStart: '21:30',
-    pickupEnd: '22:30',
+    ...demoWindow('active'),
     image: img('1563245372-f21724e3856d'),
     kgFood: 1.1,
     kgCo2: 2.9,
@@ -215,8 +240,7 @@ export const bags: Bag[] = [
     originalPrice: 38.0,
     price: 13.9,
     quantity: 2,
-    pickupStart: '21:30',
-    pickupEnd: '22:30',
+    ...demoWindow('active'),
     image: img('1540189549336-e6e99c3679fe'),
     kgFood: 1.0,
     kgCo2: 2.7,
@@ -235,8 +259,7 @@ export const bags: Bag[] = [
     originalPrice: 52.0,
     price: 17.9,
     quantity: 1,
-    pickupStart: '22:00',
-    pickupEnd: '23:00',
+    ...demoWindow('active', 180),
     image: img('1550547660-d9450f859349'),
     kgFood: 1.0,
     kgCo2: 2.7,
@@ -255,8 +278,7 @@ export const bags: Bag[] = [
     originalPrice: 30.0,
     price: 9.9,
     quantity: 6,
-    pickupStart: '19:00',
-    pickupEnd: '21:00',
+    ...demoWindow('active', 120),
     image: img('1509440159596-0249088772ff'),
     kgFood: 0.9,
     kgCo2: 2.4,
@@ -273,8 +295,7 @@ export const bags: Bag[] = [
     originalPrice: 18.0,
     price: 5.9,
     quantity: 3,
-    pickupStart: '08:00',
-    pickupEnd: '10:30',
+    ...demoWindow('past'),
     image: img('1517433670267-08bbd4be890f'),
     kgFood: 0.6,
     kgCo2: 1.6,
@@ -293,8 +314,7 @@ export const bags: Bag[] = [
     originalPrice: 26.0,
     price: 8.9,
     quantity: 0,
-    pickupStart: '18:30',
-    pickupEnd: '20:00',
+    ...demoWindow('past'),
     image: img('1578985545062-69928b1d9587'),
     kgFood: 0.6,
     kgCo2: 1.6,
@@ -313,8 +333,7 @@ export const bags: Bag[] = [
     originalPrice: 58.0,
     price: 19.9,
     quantity: 2,
-    pickupStart: '15:00',
-    pickupEnd: '16:30',
+    ...demoWindow('active'),
     image: img('1414235077428-338989a2e8c0'),
     kgFood: 1.2,
     kgCo2: 3.2,
@@ -333,8 +352,7 @@ export const bags: Bag[] = [
     originalPrice: 32.0,
     price: 10.9,
     quantity: 3,
-    pickupStart: '10:30',
-    pickupEnd: '12:00',
+    ...demoWindow('soon'),
     image: img('1567620905732-2d1ec7ab7445'),
     kgFood: 0.8,
     kgCo2: 2.1,

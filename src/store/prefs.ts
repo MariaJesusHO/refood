@@ -9,6 +9,7 @@ interface PrefsState {
   toggleDiet: (tag: DietTag) => void
   toggleAllergen: (a: Allergen) => void
   toggleCategory: (c: BagCategory) => void
+  reset: () => void
 }
 
 const toggle = <T,>(list: T[], item: T): T[] =>
@@ -29,6 +30,8 @@ export const usePrefs = create<PrefsState>()(
         set((s) => ({ allergensToAvoid: toggle(s.allergensToAvoid, a) })),
       toggleCategory: (c) =>
         set((s) => ({ favoriteCategories: toggle(s.favoriteCategories, c) })),
+      reset: () =>
+        set({ diet: [], allergensToAvoid: [], favoriteCategories: [] }),
     }),
     { name: 'refood-prefs' },
   ),

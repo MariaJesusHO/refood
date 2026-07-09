@@ -20,7 +20,8 @@ export default function AuthScreen() {
   const [error, setError] = useState('')
 
   const enter = (user: { name: string; contact: string; method: AuthMethod }) => {
-    signIn(user)
+    // El onboarding solo aparece al crear cuenta, no al iniciar sesión
+    signIn(user, { isRegister: mode === 'register' })
     navigate('/', { replace: true })
   }
 

@@ -5,6 +5,7 @@ import BusinessLayout from './layouts/BusinessLayout'
 import ExploreScreen from './screens/app/ExploreScreen'
 import RestaurantScreen from './screens/app/RestaurantScreen'
 import BookingScreen from './screens/app/BookingScreen'
+import RefiScreen from './screens/app/RefiScreen'
 import MapScreen from './screens/app/MapScreen'
 import OrdersScreen from './screens/app/OrdersScreen'
 import OrderDetailScreen from './screens/app/OrderDetailScreen'
@@ -34,6 +35,7 @@ function App() {
           <Route index element={<ExploreScreen />} />
           <Route path="restaurante/:id" element={<RestaurantScreen />} />
           <Route path="reserva/:bagId" element={<BookingScreen />} />
+          <Route path="refi" element={<RefiScreen />} />
           <Route path="mapa" element={<MapScreen />} />
           <Route path="pedidos" element={<OrdersScreen />} />
           <Route path="pedidos/:orderId" element={<OrderDetailScreen />} />

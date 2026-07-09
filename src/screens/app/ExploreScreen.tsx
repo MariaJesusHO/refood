@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, MapPin, Search, SlidersHorizontal } from 'lucide-react'
+import { Bell, MapPin, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { restaurants, restaurantTypeLabels } from '../../data/restaurants'
 import { categoryLabels } from '../../data/bags'
 import { useCatalog } from '../../lib/catalog'
@@ -191,6 +191,15 @@ export default function ExploreScreen() {
               {radius === 'all' ? 'toda la ciudad' : `radio ${radius} km`}
             </p>
           </div>
+          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => navigate('/refi')}
+            aria-label="Hablar con Refi, tu asistente"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm"
+          >
+            <Sparkles size={18} />
+          </button>
           <button
             type="button"
             onClick={() => setFiltersOpen(true)}
@@ -204,6 +213,7 @@ export default function ExploreScreen() {
               </span>
             )}
           </button>
+          </div>
         </div>
         <Input
           placeholder="Busca restaurantes, bolsas o distritos..."
