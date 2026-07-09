@@ -13,6 +13,7 @@ import {
 import { usePrefs } from '../../store/prefs'
 import { useActivity } from '../../store/activity'
 import { computeImpact } from '../../lib/impact'
+import { computeGamification } from '../../lib/gamification'
 import { useCatalog } from '../../lib/catalog'
 import { allergenLabels, dietTagLabels } from '../../data/bags'
 import ScreenHeader from '../../components/ui/ScreenHeader'
@@ -43,6 +44,7 @@ export default function ProfileScreen() {
   const pending = orders.filter((o) => o.status === 'reserved')
   const impact = computeImpact(pickedUp, catalog)
   const pendingImpact = computeImpact(pending, catalog)
+  const game = computeGamification(orders, catalog)
 
   if (!user) return null
 
@@ -178,6 +180,63 @@ export default function ProfileScreen() {
               {pendingImpact.bagsCount === 1 ? 'bolsa' : 'bolsas'} por recoger.
             </p>
           )}
+
+          {/* Nivel de rescatista */}
+          <div className="mt-4 rounded-2xl bg-white/10 p-3">
+            <div className="flex items-center justify-between text-sm">
+              <p className="font-display font-extrabold">
+                {game.level.emoji} Nivel {game.level.n} · {game.level.name}
+              </p>
+              {game.nextLevel && (
+                <p className="text-xs text-brand-100">
+                  {game.kgToNext.toFixed(1)} kg para {game.nextLevel.emoji}{' '}
+                  Nivel {game.nextLevel.n}
+                </p>
+              )}
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/20">
+              <div
+                className="h-full rounded-full bg-accent-400 transition-all duration-700"
+                style={{ width: `${Math.max(game.progress * 100, 4)}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Logros */}
+        <div>
+          <h3 className="mb-2 flex items-baseline justify-between">
+            <span className="font-display font-extrabold text-neutral-800">
+              Logros
+            </span>
+            <span className="text-xs text-neutral-400">
+              {game.earned.length} de {game.earned.length + game.locked.length}
+            </span>
+          </h3>
+          <div className="grid grid-cols-3 gap-2">
+            {[...game.earned, ...game.locked].map((badge) => {
+              const earned = game.earned.includes(badge)
+              return (
+                <div
+                  key={badge.id}
+                  title={badge.description}
+                  className={`flex flex-col items-center gap-1 rounded-2xl p-3 text-center ${
+                    earned
+                      ? 'bg-white shadow-sm ring-1 ring-neutral-900/5'
+                      : 'bg-neutral-100 opacity-50 grayscale'
+                  }`}
+                >
+                  <span className="text-2xl">{badge.emoji}</span>
+                  <span className="text-[11px] font-bold leading-tight text-neutral-700">
+                    {badge.name}
+                  </span>
+                  <span className="text-[10px] leading-tight text-neutral-400">
+                    {badge.description}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
         </div>
 
         <Link to="/preferencias" className="block">
