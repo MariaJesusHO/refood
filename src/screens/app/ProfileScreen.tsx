@@ -1,6 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronRight, LogOut, Mail, Smartphone, UtensilsCrossed } from 'lucide-react'
+import {
+  ChevronRight,
+  Leaf,
+  LogOut,
+  Mail,
+  Smartphone,
+  UtensilsCrossed,
+} from 'lucide-react'
 import { usePrefs } from '../../store/prefs'
+import { useActivity } from '../../store/activity'
+import { computeImpact } from '../../lib/impact'
 import { allergenLabels, dietTagLabels } from '../../data/bags'
 import ScreenHeader from '../../components/ui/ScreenHeader'
 import Card from '../../components/ui/Card'
@@ -19,7 +28,13 @@ export default function ProfileScreen() {
   const user = useSession((s) => s.user)
   const logout = useSession((s) => s.logout)
   const { diet, allergensToAvoid } = usePrefs()
+  const orders = useActivity((s) => s.orders)
   const navigate = useNavigate()
+
+  const pickedUp = orders.filter((o) => o.status === 'picked_up')
+  const pending = orders.filter((o) => o.status === 'reserved')
+  const impact = computeImpact(pickedUp)
+  const pendingImpact = computeImpact(pending)
 
   if (!user) return null
 
@@ -58,6 +73,64 @@ export default function ProfileScreen() {
             </Badge>
           </div>
         </Card>
+
+        {/* Tu impacto (US2) */}
+        <div className="rounded-3xl bg-gradient-to-br from-brand-600 to-brand-800 p-5 text-white shadow-lg shadow-brand-600/20">
+          <div className="flex items-center gap-2">
+            <Leaf size={18} />
+            <h2 className="font-display text-lg font-extrabold">Tu impacto</h2>
+          </div>
+          {impact.bagsCount === 0 ? (
+            <p className="mt-2 text-sm text-brand-100">
+              Recoge tu primera bolsa y aquí verás la comida, el CO₂ y el
+              dinero que estás salvando. 🌱
+            </p>
+          ) : (
+            <>
+              <p className="mt-1 text-sm text-brand-100">
+                {impact.bagsCount}{' '}
+                {impact.bagsCount === 1 ? 'bolsa rescatada' : 'bolsas rescatadas'}{' '}
+                hasta hoy
+              </p>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-2xl bg-white/10 p-3">
+                  <p className="text-xl">🥗</p>
+                  <p className="font-display text-lg font-extrabold">
+                    {impact.kgFood.toFixed(1)} kg
+                  </p>
+                  <p className="text-[11px] leading-tight text-brand-100">
+                    de comida salvada
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white/10 p-3">
+                  <p className="text-xl">🌍</p>
+                  <p className="font-display text-lg font-extrabold">
+                    {impact.kgCo2.toFixed(1)} kg
+                  </p>
+                  <p className="text-[11px] leading-tight text-brand-100">
+                    de CO₂ evitado
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white/10 p-3">
+                  <p className="text-xl">💰</p>
+                  <p className="font-display text-lg font-extrabold">
+                    S/ {impact.savedSoles.toFixed(0)}
+                  </p>
+                  <p className="text-[11px] leading-tight text-brand-100">
+                    ahorrados
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
+          {pendingImpact.bagsCount > 0 && (
+            <p className="mt-3 text-xs text-brand-200">
+              + {pendingImpact.kgFood.toFixed(1)} kg en camino: tienes{' '}
+              {pendingImpact.bagsCount}{' '}
+              {pendingImpact.bagsCount === 1 ? 'bolsa' : 'bolsas'} por recoger.
+            </p>
+          )}
+        </div>
 
         <Link to="/preferencias" className="block">
           <Card className="flex items-center gap-3">

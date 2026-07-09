@@ -424,7 +424,15 @@ export default function BookingScreen() {
                 )}
               </div>
 
-              <div className="mt-auto w-full space-y-2 pt-8">
+              <div className="mt-5 w-full rounded-2xl bg-brand-50 p-3 text-sm text-brand-800">
+                🌱 Con esta reserva salvas{' '}
+                <b>{(bag.kgFood * order.quantity).toFixed(1)} kg de comida</b>{' '}
+                y evitas{' '}
+                <b>{(bag.kgCo2 * order.quantity).toFixed(1)} kg de CO₂</b>.
+                ¡Gracias por rescatar!
+              </div>
+
+              <div className="mt-auto w-full space-y-2 pt-6">
                 <Button fullWidth size="lg" onClick={() => navigate('/pedidos')}>
                   Ver mis pedidos
                 </Button>
