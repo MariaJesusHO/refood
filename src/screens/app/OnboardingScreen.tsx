@@ -24,14 +24,14 @@ const slides = [
 
 export default function OnboardingScreen() {
   const user = useSession((s) => s.user)
-  const onboarded = useSession((s) => s.onboarded)
   const completeOnboarding = useSession((s) => s.completeOnboarding)
   const navigate = useNavigate()
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState(1)
 
   if (!user) return <Navigate to="/auth" replace />
-  if (onboarded) return <Navigate to="/" replace />
+  // Nota: no redirigimos cuando onboarded=true; completeOnboarding() se llama
+  // justo antes de navegar a /preferencias y un guard aquí ganaría la carrera.
 
   const last = index === slides.length - 1
 
@@ -40,9 +40,10 @@ export default function OnboardingScreen() {
     setIndex(Math.max(0, Math.min(slides.length - 1, next)))
   }
 
-  const finish = () => {
+  const finish = (skipped = false) => {
     completeOnboarding()
-    navigate('/', { replace: true })
+    // Tras el onboarding, configuración breve de preferencias (omitible)
+    navigate(skipped ? '/' : '/preferencias?setup=1', { replace: true })
   }
 
   const slide = slides[index]
@@ -53,7 +54,7 @@ export default function OnboardingScreen() {
       <div className="flex justify-end p-4">
         <button
           type="button"
-          onClick={finish}
+          onClick={() => finish(true)}
           className="rounded-full px-3 py-1.5 text-sm font-semibold text-neutral-400 active:bg-neutral-100"
         >
           Omitir

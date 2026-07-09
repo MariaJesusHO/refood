@@ -8,6 +8,7 @@ import OrdersScreen from './screens/app/OrdersScreen'
 import ProfileScreen from './screens/app/ProfileScreen'
 import AuthScreen from './screens/app/AuthScreen'
 import OnboardingScreen from './screens/app/OnboardingScreen'
+import PreferencesScreen from './screens/app/PreferencesScreen'
 import BusinessHome from './screens/business/BusinessHome'
 import UIGallery from './screens/dev/UIGallery'
 import DataPreview from './screens/dev/DataPreview'
@@ -19,6 +20,7 @@ function App() {
       <Route path="/" element={<MobileLayout />}>
         <Route path="auth" element={<AuthScreen />} />
         <Route path="onboarding" element={<OnboardingScreen />} />
+        <Route path="preferencias" element={<PreferencesScreen />} />
 
         {/* Authenticated area with tab bar */}
         <Route element={<AppShell />}>
