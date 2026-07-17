@@ -84,8 +84,10 @@ Full research artifacts: [`docs/research/`](docs/research/)
 | Booking | Reserve a bag with pickup window |
 | Map | Geolocation view with available bags |
 | Orders / Order detail | Track active and past rescues with QR pickup code |
+| Favourites | View favorited restaurants and their available bags for today |
+| Help & Support | FAQ accordion, general complaint form, and contact details |
 | Refi | AI assistant — answers questions about food waste, bags, and impact |
-| Profile | Gamification level, badges, impact metrics, saved addresses |
+| Profile | Gamification level, badges, impact metrics, food preferences, help link |
 
 ### Business web portal (desktop-optimized)
 
@@ -94,7 +96,7 @@ Full research artifacts: [`docs/research/`](docs/research/)
 | Login | Select demo company, enter corporate credentials |
 | Dashboard | KPI overview: bags sold, revenue recovered, CO₂ avoided, active complaints |
 | Bags | Create and manage surprise bag listings: price, quantity, pickup window |
-| Validate | Scan or enter pickup codes to confirm consumer arrivals |
+| Pedidos | Pending orders list; validate each pickup by scanning QR or entering code manually — full scanner-hardware simulation flow |
 | Predictions | AI-powered demand forecast per day and time slot |
 | Complaints | Handle and resolve consumer complaints |
 | Donations | Log food donations to partner NGOs |
@@ -116,7 +118,9 @@ flowchart LR
     G --> H([Detalle + QR])
     D --> I([Mapa])
     D --> J([Refi IA])
-    D --> K([Perfil])
+    D --> K([Favoritos])
+    D --> L([Perfil])
+    L --> M([Ayuda y soporte])
 ```
 
 ### Business journey
@@ -126,7 +130,7 @@ flowchart LR
     A(["/negocios"]) --> B([Dashboard])
     B --> C{Gestión}
     C --> D([Bolsas sorpresa])
-    C --> E([Validar recojos])
+    C --> E([Pedidos / Validar recojos])
     C --> F([Predicción IA])
     C --> G([Reclamos])
     C --> H([Donaciones])
@@ -280,6 +284,8 @@ npm run lint
 | `/mapa` | Map view |
 | `/pedidos` | Order history |
 | `/pedidos/:orderId` | Order detail with QR code |
+| `/favoritos` | Favourites — restaurants and bags saved by the user |
+| `/ayuda` | Help & support — FAQ, complaint form, contact |
 | `/perfil` | User profile, badges, impact |
 | `/dev/ui` | Component gallery (dev only) |
 | `/dev/data` | Data inspector (dev only) |
@@ -312,7 +318,10 @@ npm run lint
 - [x] Business login — company selector with explicit selection state
 - [x] Dashboard with KPIs (bags sold, revenue, CO₂, complaints)
 - [x] Bag management (create, publish, edit)
-- [x] Pickup validation (QR scan / code entry)
+- [x] Favourites tab — saved restaurants and their today bags
+- [x] Help & support screen — FAQ accordion, complaint form, contact
+- [x] Demo data for San Miguel district (5 restaurants, 10 bags, 14 pre-seeded orders)
+- [x] Pickup validation — per-order state machine: scan QR (hardware simulation) + manual code entry, with error states for connection failure, invalid code, and expired code
 - [x] Demand prediction screen with charts
 - [x] Complaints management
 - [x] Donations log

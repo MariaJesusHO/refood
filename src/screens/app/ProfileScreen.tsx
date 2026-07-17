@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import {
   Check,
   ChevronRight,
+  HelpCircle,
   Leaf,
   LogOut,
   Mail,
@@ -249,6 +250,23 @@ export default function ProfileScreen() {
                 Preferencias de comida
               </h3>
               <p className="truncate text-xs text-neutral-500">{prefsSummary}</p>
+            </div>
+            <ChevronRight size={18} className="shrink-0 text-neutral-300" />
+          </Card>
+        </Link>
+
+        <Link to="/ayuda" className="block">
+          <Card className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+              <HelpCircle size={18} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-bold text-neutral-800">
+                Ayuda y soporte
+              </h3>
+              <p className="truncate text-xs text-neutral-500">
+                FAQ, quejas y contacto
+              </p>
             </div>
             <ChevronRight size={18} className="shrink-0 text-neutral-300" />
           </Card>

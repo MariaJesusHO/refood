@@ -10,6 +10,8 @@ import MapScreen from './screens/app/MapScreen'
 import OrdersScreen from './screens/app/OrdersScreen'
 import OrderDetailScreen from './screens/app/OrderDetailScreen'
 import ProfileScreen from './screens/app/ProfileScreen'
+import FavoritesScreen from './screens/app/FavoritesScreen'
+import AyudaScreen from './screens/app/AyudaScreen'
 import AuthScreen from './screens/app/AuthScreen'
 import OnboardingScreen from './screens/app/OnboardingScreen'
 import PreferencesScreen from './screens/app/PreferencesScreen'
@@ -40,6 +42,8 @@ function App() {
           <Route path="mapa" element={<MapScreen />} />
           <Route path="pedidos" element={<OrdersScreen />} />
           <Route path="pedidos/:orderId" element={<OrderDetailScreen />} />
+          <Route path="favoritos" element={<FavoritesScreen />} />
+          <Route path="ayuda" element={<AyudaScreen />} />
           <Route path="perfil" element={<ProfileScreen />} />
         </Route>
 

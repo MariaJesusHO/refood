@@ -11,6 +11,13 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
   pickup: 'Pago al recoger',
 }
 
+export interface GeneralComplaint {
+  id: string
+  userName: string
+  text: string
+  date: string
+}
+
 export interface Order {
   /** Código corto de recojo, ej. RF-8F3K2 (contenido del QR) */
   id: string
@@ -44,8 +51,11 @@ interface ActivityState {
   /** true cuando ya se mostró la notificación push simulada de esta sesión */
   pushShown: boolean
   orders: Order[]
+  /** Quejas generales enviadas desde la pantalla de Ayuda (no vinculadas a un pedido) */
+  generalComplaints: GeneralComplaint[]
   toggleFavorite: (restaurantId: string) => void
   markPushShown: () => void
+  addGeneralComplaint: (text: string, userName: string) => void
   addOrder: (
     order: Omit<Order, 'id' | 'createdAt' | 'status'>,
   ) => Order
@@ -78,6 +88,7 @@ export const useActivity = create<ActivityState>()(
       favorites: [],
       pushShown: false,
       orders: [],
+      generalComplaints: [],
       toggleFavorite: (id) =>
         set((s) => ({
           favorites: s.favorites.includes(id)
@@ -85,6 +96,18 @@ export const useActivity = create<ActivityState>()(
             : [...s.favorites, id],
         })),
       markPushShown: () => set({ pushShown: true }),
+      addGeneralComplaint: (text, userName) =>
+        set((s) => ({
+          generalComplaints: [
+            {
+              id: `gc-${Date.now()}`,
+              userName,
+              text,
+              date: new Date().toISOString(),
+            },
+            ...s.generalComplaints,
+          ],
+        })),
       addOrder: (order) => {
         const created: Order = {
           ...order,
@@ -136,7 +159,7 @@ export const useActivity = create<ActivityState>()(
               : o,
           ),
         })),
-      reset: () => set({ favorites: [], pushShown: false, orders: [] }),
+      reset: () => set({ favorites: [], pushShown: false, orders: [], generalComplaints: [] }),
     }),
     { name: 'refood-activity' },
   ),

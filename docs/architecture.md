@@ -11,6 +11,8 @@ graph TB
         EXPLORE["/explore<br/>Bag discovery"]
         MAP["/mapa<br/>Geolocation"]
         ORDERS["/pedidos<br/>Order history"]
+        FAV["/favoritos<br/>Saved restaurants"]
+        AYUDA["/ayuda<br/>Help & support"]
         REFI["/refi<br/>AI assistant"]
         PROFILE["/perfil<br/>Gamification"]
     end
@@ -19,7 +21,7 @@ graph TB
         BAUTH["/negocios<br/>Company login"]
         DASH["/negocios<br/>Dashboard"]
         BAGS["/negocios/bolsas<br/>Bag management"]
-        VALIDATE["/negocios/validar<br/>Pickup validation"]
+        VALIDATE["/negocios/validar<br/>Pedidos — pickup validation"]
         PREDICT["/negocios/prediccion<br/>Demand forecast"]
     end
 
@@ -30,7 +32,7 @@ graph TB
         I18N["i18n<br/>react-i18next"]
     end
 
-    AUTH & EXPLORE & MAP & ORDERS & REFI & PROFILE --> DS & DATA & STORE & I18N
+    AUTH & EXPLORE & MAP & ORDERS & FAV & AYUDA & REFI & PROFILE --> DS & DATA & STORE & I18N
     BAUTH & DASH & BAGS & VALIDATE & PREDICT --> DS & DATA & STORE
 ```
 
@@ -50,6 +52,8 @@ graph LR
     AS --> MAP[mapa]
     AS --> PED[pedidos]
     AS --> PEDDET["pedidos/:orderId"]
+    AS --> FAV[favoritos]
+    AS --> AYUDA[ayuda]
     AS --> PERFIL[perfil]
 
     NEG["/negocios"] --> BL[BusinessLayout]
@@ -107,7 +111,7 @@ Four Zustand stores, each scoped to a single concern:
 |---|---|---|
 | `session.ts` | Consumer auth state, user profile, auth method | `isRegister` flag controls onboarding redirect |
 | `business.ts` | Selected company (demo), business session | Resets on logout |
-| `activity.ts` | Order history, active rescues | Persisted in memory for session |
+| `activity.ts` | Order history, active rescues, general complaints | `generalComplaints` array surfaced in business ComplaintsScreen; persisted in memory for session |
 | `prefs.ts` | Dietary preferences, onboarding completion flag | Drives `PreferencesScreen` and explore filters |
 
 ## Design decisions
@@ -126,7 +130,7 @@ The business portal (`BusinessLayout`) uses the full viewport — it targets res
 
 ### Mock data, no backend
 
-All restaurant, bag, and order data are static TypeScript fixtures in `src/data/`. This makes the prototype:
+All restaurant, bag, and order data are static TypeScript fixtures in `src/data/`. `mockOrders.ts` adds 14 pre-seeded `Order` objects (one per business branch) so the business Pedidos screen always shows a populated list during the demo — timestamps are generated at module load time so relative labels ("hace X min") stay realistic. This makes the prototype:
 - Runnable anywhere with `npm run dev` — no credentials, no environment variables
 - Fully type-checked (TypeScript enforces data shape)
 - Demonstrable offline
@@ -152,4 +156,6 @@ The show/hide password button lives inside the shared `Input` component (not in 
 | `ScreenHeader` | `src/components/ui/ScreenHeader.tsx` | All consumer sub-screens |
 | `TabBar` | `src/components/ui/TabBar.tsx` | AppShell |
 | `PhonePortal` | `src/components/ui/PhonePortal.tsx` | Overlays within phone frame |
-| `BagCard` | `src/components/BagCard.tsx` | ExploreScreen, MapScreen |
+| `BagCard` | `src/components/BagCard.tsx` | ExploreScreen, MapScreen, FavoritesScreen |
+| `FavoritesScreen` | `src/screens/app/FavoritesScreen.tsx` | AppShell — /favoritos |
+| `AyudaScreen` | `src/screens/app/AyudaScreen.tsx` | AppShell — /ayuda (FAQ accordion, complaint form) |

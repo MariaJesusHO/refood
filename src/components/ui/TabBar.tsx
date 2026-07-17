@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Compass, Map, ReceiptText, User } from 'lucide-react'
+import { Compass, Heart, Map, ReceiptText, User } from 'lucide-react'
 
 const tabs = [
   { to: '/', key: 'explore', icon: Compass, end: true },
   { to: '/mapa', key: 'map', icon: Map, end: false },
   { to: '/pedidos', key: 'orders', icon: ReceiptText, end: false },
+  { to: '/favoritos', key: 'favorites', icon: Heart, end: false },
   { to: '/perfil', key: 'profile', icon: User, end: false },
 ]
 

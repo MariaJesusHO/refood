@@ -28,6 +28,7 @@ export default function ComplaintsScreen() {
   const mockReplies = useBusiness((s) => s.mockReplies)
   const replyMockComplaint = useBusiness((s) => s.replyMockComplaint)
   const orders = useActivity((s) => s.orders)
+  const generalComplaints = useActivity((s) => s.generalComplaints)
   const respondComplaint = useActivity((s) => s.respondComplaint)
   const catalog = useCatalog()
   const branches = restaurants.filter((r) => r.group === account)
@@ -54,6 +55,16 @@ export default function ComplaintsScreen() {
       }
     })
 
+  const generalItems: InboxItem[] = generalComplaints.map((c) => ({
+    id: c.id,
+    restaurantName: 'Queja general (sin pedido)',
+    userName: c.userName,
+    orderCode: '—',
+    date: c.date.slice(0, 10),
+    text: c.text,
+    urgent: true,
+  }))
+
   const mockItems: InboxItem[] = mockComplaints
     .filter((c) => branchIds.has(c.restaurantId))
     .map((c) => {
@@ -71,7 +82,7 @@ export default function ComplaintsScreen() {
       }
     })
 
-  const items = [...sessionItems, ...mockItems]
+  const items = [...generalItems, ...sessionItems, ...mockItems]
   const pending = items.filter((i) => i.urgent).length
 
   const send = (item: InboxItem) => {
