@@ -84,10 +84,8 @@ export default function FavoritesScreen() {
               <div className="space-y-3">
                 {bags.map((bag) => {
                   const distanceKm = haversineKm(
-                    location.lat,
-                    location.lng,
-                    restaurant.lat,
-                    restaurant.lng,
+                    { lat: location.lat, lng: location.lng },
+                    { lat: restaurant.lat, lng: restaurant.lng },
                   )
                   const match = matchBag(bag, prefs)
                   const bookable = isBookable(bag)
