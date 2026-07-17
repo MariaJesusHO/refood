@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Building2, Leaf } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Building2, CheckCircle2, Leaf } from 'lucide-react'
 import { restaurants } from '../../data/restaurants'
 import { useBusiness } from '../../store/business'
 import Button from '../../components/ui/Button'
@@ -41,17 +42,25 @@ export default function BusinessLogin() {
                   key={group}
                   type="button"
                   onClick={() => setSelected(group)}
-                  className={`rounded-2xl border-2 p-3 text-left transition-colors ${
+                  aria-pressed={selected === group}
+                  className={`rounded-2xl border-2 p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 ${
                     selected === group
                       ? 'border-brand-600 bg-brand-50'
                       : 'border-neutral-200 bg-white hover:border-neutral-300'
                   }`}
                 >
-                  <Building2 size={16} className="mb-1 text-brand-600" />
+                  <span className="mb-1 flex items-center justify-between">
+                    <Building2 size={16} className="text-brand-600" />
+                    {selected === group && (
+                      <span className="flex items-center gap-1 text-xs font-semibold text-brand-700">
+                        <CheckCircle2 size={14} /> Seleccionado
+                      </span>
+                    )}
+                  </span>
                   <p className="text-sm font-bold leading-tight text-neutral-800">
                     {group}
                   </p>
-                  <p className="text-xs text-neutral-400">
+                  <p className="text-xs text-neutral-500">
                     {branches} {branches === 1 ? 'local' : 'locales'}
                   </p>
                 </button>
@@ -70,8 +79,18 @@ export default function BusinessLogin() {
           <Button fullWidth size="lg" onClick={() => signIn(selected)}>
             Ingresar al panel
           </Button>
-          <p className="text-center text-xs text-neutral-400">
-            Prototipo académico: acceso simulado, sin datos reales.
+          <p className="text-center text-xs leading-relaxed text-neutral-500">
+            Prototipo académico: acceso simulado, sin datos reales. La
+            recuperación de contraseña no aplica en esta demo.
+          </p>
+          <p className="text-center text-sm text-neutral-600">
+            ¿Buscas rescatar comida?{' '}
+            <Link
+              to="/auth"
+              className="font-semibold text-brand-700 underline-offset-2 hover:underline"
+            >
+              Volver a ReFood para consumidores
+            </Link>
           </p>
         </div>
       </div>

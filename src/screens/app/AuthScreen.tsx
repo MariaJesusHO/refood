@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Apple, Leaf, Mail, Smartphone, User } from 'lucide-react'
 import Button from '../../components/ui/Button'
@@ -18,6 +18,7 @@ export default function AuthScreen() {
   const [contact, setContact] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [recoveryNote, setRecoveryNote] = useState(false)
 
   const enter = (user: { name: string; contact: string; method: AuthMethod }) => {
     // El onboarding solo aparece al crear cuenta, no al iniciar sesión
@@ -69,6 +70,9 @@ export default function AuthScreen() {
         <h1 className="font-display text-3xl font-extrabold">ReFood</h1>
         <p className="mt-1 text-sm text-brand-100">
           Rescata comida deliciosa. Ahorra. Cuida el planeta.
+        </p>
+        <p className="mt-2 text-xs text-brand-100/90">
+          Crea tu cuenta para reservar bolsas sorpresa cerca de ti.
         </p>
       </div>
 
@@ -136,6 +140,7 @@ export default function AuthScreen() {
           </div>
 
           <Input
+            label={channel === 'email' ? 'Correo' : 'Teléfono'}
             type={channel === 'email' ? 'email' : 'tel'}
             inputMode={channel === 'email' ? 'email' : 'tel'}
             placeholder={
@@ -146,19 +151,38 @@ export default function AuthScreen() {
             onChange={(e) => setContact(e.target.value)}
           />
           <Input
+            label="Contraseña"
             type="password"
-            placeholder="Contraseña"
+            placeholder="Mínimo 4 caracteres"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={error || undefined}
           />
+
+          {mode === 'login' && (
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={() => setRecoveryNote((v) => !v)}
+                className="text-xs font-semibold text-brand-700 underline-offset-2 hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
+              {recoveryNote && (
+                <p className="mt-1 text-left text-xs text-neutral-500" role="status">
+                  En esta demo académica la recuperación de contraseña no está
+                  disponible: puedes ingresar con cualquier contraseña.
+                </p>
+              )}
+            </div>
+          )}
 
           <Button fullWidth size="lg" onClick={submit}>
             {mode === 'register' ? 'Crear cuenta' : 'Ingresar'}
           </Button>
         </div>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-neutral-400">
+        <div className="my-5 flex items-center gap-3 text-xs text-neutral-500">
           <span className="h-px flex-1 bg-neutral-200" />
           o continúa con
           <span className="h-px flex-1 bg-neutral-200" />
@@ -203,7 +227,17 @@ export default function AuthScreen() {
           </Button>
         </div>
 
-        <p className="mt-6 text-center text-xs leading-relaxed text-neutral-400">
+        <p className="mt-6 text-center text-sm text-neutral-600">
+          ¿Representas a un negocio?{' '}
+          <Link
+            to="/negocios"
+            className="font-semibold text-brand-700 underline-offset-2 hover:underline"
+          >
+            Accede al portal de negocios
+          </Link>
+        </p>
+
+        <p className="mt-4 text-center text-xs leading-relaxed text-neutral-500">
           Prototipo académico: el registro es simulado y no se envía
           información a ningún servidor.
         </p>
