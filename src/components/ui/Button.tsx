@@ -6,12 +6,15 @@ type Size = 'sm' | 'md' | 'lg'
 
 const variants: Record<Variant, string> = {
   primary:
-    'bg-brand-600 text-white shadow-sm shadow-brand-600/30 active:bg-brand-700',
-  secondary: 'bg-brand-100 text-brand-800 active:bg-brand-200',
-  ghost: 'bg-transparent text-brand-700 active:bg-brand-50',
-  danger: 'bg-red-600 text-white active:bg-red-700',
+    'bg-brand-600 text-white shadow-sm shadow-brand-600/30 active:bg-brand-700 focus-visible:ring-brand-500',
+  secondary:
+    'bg-brand-100 text-brand-800 active:bg-brand-200 focus-visible:ring-brand-400',
+  ghost:
+    'bg-transparent text-brand-700 active:bg-brand-50 focus-visible:ring-brand-400',
+  danger:
+    'bg-red-600 text-white active:bg-red-700 focus-visible:ring-red-500',
   outline:
-    'border border-neutral-300 bg-white text-neutral-800 active:bg-neutral-50',
+    'border border-neutral-300 bg-white text-neutral-800 active:bg-neutral-50 focus-visible:ring-neutral-400',
 }
 
 const sizes: Record<Size, string> = {
@@ -38,7 +41,7 @@ export default function Button({
   return (
     <motion.button
       whileTap={{ scale: 0.97 }}
-      className={`inline-flex items-center justify-center rounded-2xl font-semibold transition-colors disabled:opacity-40 disabled:pointer-events-none ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center rounded-2xl font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-40 disabled:pointer-events-none ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...(rest as object)}
     >
       {children}

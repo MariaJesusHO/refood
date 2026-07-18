@@ -23,6 +23,7 @@ import ScreenHeader from '../../components/ui/ScreenHeader'
 import Card from '../../components/ui/Card'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
+import BottomSheet from '../../components/ui/BottomSheet'
 
 interface MethodOption {
   id: PaymentMethod
@@ -80,7 +81,7 @@ const methods: MethodOption[] = [
   },
 ]
 
-type Stage = 'form' | 'processing' | 'success'
+type Stage = 'form' | 'confirm' | 'processing' | 'success'
 
 export default function BookingScreen() {
   const { bagId } = useParams()
@@ -132,7 +133,7 @@ export default function BookingScreen() {
   const totalOriginal = bag.originalPrice * quantity
   const maxQty = Math.min(bag.quantity, 3)
 
-  const confirm = () => {
+  const processPayment = () => {
     setStage('processing')
     setTimeout(() => {
       const created = addOrder({
@@ -348,14 +349,12 @@ export default function BookingScreen() {
                 fullWidth
                 size="lg"
                 disabled={stage === 'processing'}
-                onClick={confirm}
+                onClick={() => setStage('confirm')}
               >
                 {stage === 'processing' ? (
                   <>
                     <Loader2 size={18} className="animate-spin" />
-                    {method === 'pickup'
-                      ? 'Reservando...'
-                      : 'Procesando pago...'}
+                    {method === 'pickup' ? 'Reservando...' : 'Procesando pago...'}
                   </>
                 ) : method === 'pickup' ? (
                   `Reservar · pagas S/ ${total.toFixed(2)} al recoger`
@@ -367,6 +366,54 @@ export default function BookingScreen() {
                 <ShieldCheck size={13} />
                 Pago simulado: prototipo académico sin transacciones reales.
               </p>
+
+              {/* Confirmation sheet */}
+              <BottomSheet
+                open={stage === 'confirm'}
+                onClose={() => setStage('form')}
+                title="¿Confirmar pago?"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 rounded-2xl bg-neutral-50 p-3">
+                    <img
+                      src={bag.image}
+                      alt={bag.title}
+                      className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-neutral-900">
+                        {quantity} × {bag.title}
+                      </p>
+                      <p className="truncate text-sm text-neutral-500">
+                        {restaurant.name} · {restaurant.branch}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-2xl bg-neutral-50 px-4 py-3">
+                    <span className="text-sm text-neutral-600">Método de pago</span>
+                    <span className="text-sm font-semibold text-neutral-900">
+                      {methods.find((m) => m.id === method)?.label}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-2xl bg-brand-50 px-4 py-3">
+                    <span className="font-semibold text-brand-800">Total</span>
+                    <span className="font-display text-xl font-extrabold text-brand-700">
+                      S/ {total.toFixed(2)}
+                    </span>
+                  </div>
+
+                  <Button fullWidth size="lg" onClick={processPayment}>
+                    {method === 'pickup'
+                      ? 'Confirmar reserva'
+                      : `Confirmar pago · S/ ${total.toFixed(2)}`}
+                  </Button>
+                  <Button fullWidth variant="ghost" onClick={() => setStage('form')}>
+                    Cancelar
+                  </Button>
+                </div>
+              </BottomSheet>
             </div>
           </motion.div>
         ) : (
