@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, MapPin, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { ArrowUpDown, Bell, Info, MapPin, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { restaurants, restaurantTypeLabels } from '../../data/restaurants'
 import { categoryLabels } from '../../data/bags'
 import { useCatalog } from '../../lib/catalog'
@@ -24,6 +24,13 @@ import Input from '../../components/ui/Input'
 const radiusOptions = [1, 2, 5, 10, 'all'] as const
 type Radius = (typeof radiusOptions)[number]
 type TimeSlot = 'manana' | 'tarde' | 'noche'
+type SortKey = 'relevance' | 'price' | 'distance' | 'rating'
+const sortLabels: Record<SortKey, string> = {
+  relevance: 'Relevancia',
+  price: 'Precio: menor primero',
+  distance: 'Distancia',
+  rating: 'Calificación',
+}
 const timeSlotLabels: Record<TimeSlot, string> = {
   manana: 'Mañana',
   tarde: 'Tarde',
@@ -47,11 +54,13 @@ export default function ExploreScreen() {
 
   const [query, setQuery] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [sort, setSort] = useState<SortKey>('relevance')
   const [radius, setRadius] = useState<Radius>(5)
   const [categories, setCategories] = useState<BagCategory[]>([])
   const [types, setTypes] = useState<RestaurantType[]>([])
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([])
   const [onlyFavorites, setOnlyFavorites] = useState(false)
+  const [tooltipOpen, setTooltipOpen] = useState(false)
   const [push, setPush] = useState<{ name: string; id: string } | null>(null)
 
   const toggle = <T,>(list: T[], item: T, set: (v: T[]) => void) =>
@@ -127,6 +136,10 @@ export default function ExploreScreen() {
     const available = items
       .filter((i) => !isUnavailable(i))
       .sort((a, b) => {
+        if (sort === 'price') return a.bag.price - b.bag.price
+        if (sort === 'distance') return a.distanceKm - b.distanceKm
+        if (sort === 'rating') return b.restaurant.rating - a.restaurant.rating
+        // relevance: prefs alignment → favorite category → distance
         const r = Number(!a.match.aligned) - Number(!b.match.aligned)
         if (r !== 0) return r
         const fav =
@@ -139,11 +152,11 @@ export default function ExploreScreen() {
       .sort((a, b) => a.distanceKm - b.distanceKm)
 
     return { available, unavailable }
-  }, [location, prefs, radius, categories, types, timeSlots, onlyFavorites, favorites, query, hasQuery, orders, bags])
+  }, [location, prefs, sort, radius, categories, types, timeSlots, onlyFavorites, favorites, query, hasQuery, orders, bags])
 
   const activeFilters =
     categories.length + types.length + timeSlots.length +
-    (onlyFavorites ? 1 : 0) + (radius !== 5 ? 1 : 0)
+    (onlyFavorites ? 1 : 0) + (radius !== 5 ? 1 : 0) + (sort !== 'relevance' ? 1 : 0)
 
   return (
     <div className="relative">
@@ -237,6 +250,22 @@ export default function ExploreScreen() {
           </div>
         )}
 
+        {feed.available.length > 0 && (
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setTooltipOpen(true)}
+              className="flex items-center gap-1.5 text-sm font-bold text-neutral-700 underline-offset-2 hover:underline"
+            >
+              Bolsas disponibles
+              <Info size={14} className="text-neutral-400" />
+            </button>
+            <span className="text-xs text-neutral-400">
+              {sortLabels[sort]}
+            </span>
+          </div>
+        )}
+
         {feed.available.map((item) => (
           <BagCard
             key={item.bag.id}
@@ -278,11 +307,41 @@ export default function ExploreScreen() {
 
       {/* Filtros */}
       <BottomSheet
+        open={tooltipOpen}
+        onClose={() => setTooltipOpen(false)}
+        title="¿Qué es una bolsa sorpresa?"
+      >
+        <p className="text-sm leading-relaxed text-neutral-600">
+          Es una bolsa con alimentos del día que restaurantes, panaderías y
+          hoteles no pudieron vender pero están en perfecto estado. El contenido
+          varía según los excedentes de cada local — por eso es una sorpresa.
+          Las pagas hasta un 70 % más barata y evitas que esa comida se desperdicie.
+        </p>
+        <Button fullWidth className="mt-4" onClick={() => setTooltipOpen(false)}>
+          Entendido
+        </Button>
+      </BottomSheet>
+
+      <BottomSheet
         open={filtersOpen}
         onClose={() => setFiltersOpen(false)}
         title="Filtros"
       >
         <div className="space-y-5">
+          <section>
+            <h3 className="mb-2 flex items-center gap-1.5 text-sm font-bold text-neutral-700">
+              <ArrowUpDown size={14} className="text-neutral-400" />
+              Ordenar por
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(sortLabels) as SortKey[]).map((key) => (
+                <Chip key={key} selected={sort === key} onToggle={() => setSort(key)}>
+                  {sortLabels[key]}
+                </Chip>
+              ))}
+            </div>
+          </section>
+
           <section>
             <h3 className="mb-2 text-sm font-bold text-neutral-700">
               Distancia máxima
@@ -365,6 +424,7 @@ export default function ExploreScreen() {
               variant="outline"
               fullWidth
               onClick={() => {
+                setSort('relevance')
                 setRadius(5)
                 setCategories([])
                 setTypes([])

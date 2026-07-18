@@ -825,7 +825,7 @@ function PendingOrderCard({
                 }`}
               >
                 {manualErrorKind === 'wrong_order'
-                  ? `Código no corresponde a este pedido. Código encontrado: ${wrongOrderCode}.`
+                  ? 'El QR pertenece a otro pedido. Verifica que estés escaneando el código correcto.'
                   : 'Código inválido o de otro local.'}
               </p>
             </div>
