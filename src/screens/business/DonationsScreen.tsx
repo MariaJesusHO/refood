@@ -80,7 +80,7 @@ export default function DonationsScreen() {
                 </Badge>
               </div>
               {donated ? (
-                <Badge variant="success">Donado 💚</Badge>
+                <Badge variant="success">Donado <span aria-hidden="true">💚</span></Badge>
               ) : (
                 <Button size="sm" onClick={() => donate(bag.id)}>
                   Donar

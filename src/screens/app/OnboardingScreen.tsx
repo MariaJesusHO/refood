@@ -80,7 +80,11 @@ export default function OnboardingScreen() {
             }}
             className="flex h-full cursor-grab flex-col items-center justify-center gap-6 px-10 text-center active:cursor-grabbing"
           >
-            <div className="flex h-36 w-36 items-center justify-center rounded-full bg-white text-7xl shadow-lg shadow-brand-600/10">
+            <div
+              role="img"
+              aria-label={slide.title}
+              className="flex h-36 w-36 items-center justify-center rounded-full bg-white text-7xl shadow-lg shadow-brand-600/10"
+            >
               {slide.emoji}
             </div>
             <h1 className="font-display text-2xl font-extrabold text-brand-800">

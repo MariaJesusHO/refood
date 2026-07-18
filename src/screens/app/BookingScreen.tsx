@@ -117,7 +117,7 @@ export default function BookingScreen() {
       <div>
         <ScreenHeader title="Reserva" back />
         <div className="flex flex-col items-center gap-2 p-8 pt-16 text-center">
-          <span className="text-4xl">😞</span>
+          <span aria-hidden="true" className="text-4xl">😞</span>
           <p className="font-semibold text-neutral-700">
             Esta bolsa ya no está disponible
           </p>
@@ -473,7 +473,7 @@ export default function BookingScreen() {
               </div>
 
               <div className="mt-5 w-full rounded-2xl bg-brand-50 p-3 text-sm text-brand-800">
-                🌱 Con esta reserva salvas{' '}
+                <span aria-hidden="true">🌱</span> Con esta reserva salvas{' '}
                 <b>{(bag.kgFood * order.quantity).toFixed(1)} kg de comida</b>{' '}
                 y evitas{' '}
                 <b>{(bag.kgCo2 * order.quantity).toFixed(1)} kg de CO₂</b>.

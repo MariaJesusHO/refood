@@ -227,7 +227,7 @@ export default function ExploreScreen() {
       <div className="space-y-4 p-5 pt-1">
         {feed.available.length === 0 && feed.unavailable.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-16 text-center">
-            <span className="text-4xl">🔍</span>
+            <span aria-hidden="true" className="text-4xl">🔍</span>
             <p className="font-semibold text-neutral-700">
               No hay bolsas con esos filtros
             </p>

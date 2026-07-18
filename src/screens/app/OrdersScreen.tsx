@@ -78,7 +78,7 @@ export default function OrdersScreen() {
       <div className="space-y-4 p-5 pt-2">
         {orders.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
-            <span className="text-4xl">🧾</span>
+            <span aria-hidden="true" className="text-4xl">🧾</span>
             <p className="font-semibold text-neutral-700">
               Aún no tienes pedidos
             </p>

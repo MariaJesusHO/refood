@@ -134,7 +134,7 @@ export default function ProfileScreen() {
           {impact.bagsCount === 0 ? (
             <p className="mt-2 text-sm text-brand-100">
               Recoge tu primera bolsa y aquí verás la comida, el CO₂ y el
-              dinero que estás salvando. 🌱
+              dinero que estás salvando. <span aria-hidden="true">🌱</span>
             </p>
           ) : (
             <>
@@ -145,7 +145,7 @@ export default function ProfileScreen() {
               </p>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-2xl bg-white/10 p-3">
-                  <p className="text-xl">🥗</p>
+                  <p role="img" aria-label="Comida salvada" className="text-xl">🥗</p>
                   <p className="font-display text-lg font-extrabold">
                     {impact.kgFood.toFixed(1)} kg
                   </p>
@@ -154,7 +154,7 @@ export default function ProfileScreen() {
                   </p>
                 </div>
                 <div className="rounded-2xl bg-white/10 p-3">
-                  <p className="text-xl">🌍</p>
+                  <p role="img" aria-label="CO₂ evitado" className="text-xl">🌍</p>
                   <p className="font-display text-lg font-extrabold">
                     {impact.kgCo2.toFixed(1)} kg
                   </p>
@@ -163,7 +163,7 @@ export default function ProfileScreen() {
                   </p>
                 </div>
                 <div className="rounded-2xl bg-white/10 p-3">
-                  <p className="text-xl">💰</p>
+                  <p role="img" aria-label="Dinero ahorrado" className="text-xl">💰</p>
                   <p className="font-display text-lg font-extrabold">
                     S/ {impact.savedSoles.toFixed(0)}
                   </p>
@@ -220,18 +220,19 @@ export default function ProfileScreen() {
               return (
                 <div
                   key={badge.id}
-                  title={badge.description}
                   className={`flex flex-col items-center gap-1 rounded-2xl p-3 text-center ${
                     earned
                       ? 'bg-white shadow-sm ring-1 ring-neutral-900/5'
                       : 'bg-neutral-100 opacity-50 grayscale'
                   }`}
                 >
-                  <span className="text-2xl">{badge.emoji}</span>
+                  <span role="img" aria-label={badge.name} className="text-2xl">
+                    {badge.emoji}
+                  </span>
                   <span className="text-[11px] font-bold leading-tight text-neutral-700">
                     {badge.name}
                   </span>
-                  <span className="text-[10px] leading-tight text-neutral-400">
+                  <span className="text-[11px] leading-tight text-neutral-400">
                     {badge.description}
                   </span>
                 </div>

@@ -114,7 +114,7 @@ export default function ComplaintsScreen() {
 
       {items.length === 0 && (
         <Card className="py-10 text-center text-sm text-neutral-500">
-          No hay reclamos pendientes. 🎉
+          No hay reclamos pendientes. <span aria-hidden="true">🎉</span>
         </Card>
       )}
 
