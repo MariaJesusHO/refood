@@ -59,6 +59,7 @@ interface ActivityState {
   addOrder: (
     order: Omit<Order, 'id' | 'createdAt' | 'status'>,
   ) => Order
+  cancelOrder: (orderId: string) => void
   /** Simula la validación del QR en el local (US8) */
   markPickedUp: (orderId: string) => void
   addReview: (orderId: string, rating: number, text: string) => void
@@ -118,6 +119,8 @@ export const useActivity = create<ActivityState>()(
         set((s) => ({ orders: [created, ...s.orders] }))
         return created
       },
+      cancelOrder: (orderId) =>
+        set((s) => ({ orders: s.orders.filter((o) => o.id !== orderId) })),
       markPickedUp: (orderId) =>
         set((s) => ({
           orders: s.orders.map((o) =>

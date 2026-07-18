@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -22,16 +22,20 @@ import BottomSheet from '../../components/ui/BottomSheet'
 
 export default function OrderDetailScreen() {
   const { orderId } = useParams()
+  const navigate = useNavigate()
   const order = useActivity((s) => s.orders.find((o) => o.id === orderId))
   const markPickedUp = useActivity((s) => s.markPickedUp)
+  const cancelOrder = useActivity((s) => s.cancelOrder)
   const addReview = useActivity((s) => s.addReview)
   const skipReview = useActivity((s) => s.skipReview)
   const [reviewReopened, setReviewReopened] = useState(false)
+  const [reviewEditing, setReviewEditing] = useState(false)
   const addComplaint = useActivity((s) => s.addComplaint)
   const catalog = useCatalog()
 
   const [rating, setRating] = useState(0)
   const [reviewText, setReviewText] = useState('')
+  const [cancelOpen, setCancelOpen] = useState(false)
   const [complaintOpen, setComplaintOpen] = useState(false)
   const [complaintText, setComplaintText] = useState('')
   const [photoName, setPhotoName] = useState<string | undefined>()
@@ -127,10 +131,15 @@ export default function OrderDetailScreen() {
 
         {/* Simulación de validación (el lado del comercio llega en el Paso 12) */}
         {active && (
-          <Button fullWidth variant="secondary" onClick={() => markPickedUp(order.id)}>
-            <ScanLine size={18} />
-            Simular escaneo del QR en el local
-          </Button>
+          <>
+            <Button fullWidth variant="secondary" onClick={() => markPickedUp(order.id)}>
+              <ScanLine size={18} />
+              Simular escaneo del QR en el local
+            </Button>
+            <Button fullWidth variant="outline" onClick={() => setCancelOpen(true)}>
+              Cancelar reserva
+            </Button>
+          </>
         )}
 
         {/* Reseña tras el recojo (siempre opcional) */}
@@ -195,11 +204,24 @@ export default function OrderDetailScreen() {
           </Card>
         )}
 
-        {!active && order.review && (
+        {!active && order.review && !reviewEditing && (
           <Card className="space-y-1.5 bg-brand-50">
-            <p className="flex items-center gap-1 text-sm font-bold text-brand-800">
-              <CheckCircle2 size={15} /> Tu reseña fue publicada
-            </p>
+            <div className="flex items-center justify-between">
+              <p className="flex items-center gap-1 text-sm font-bold text-brand-800">
+                <CheckCircle2 size={15} /> Tu reseña fue publicada
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setRating(order.review!.rating)
+                  setReviewText(order.review!.text || '')
+                  setReviewEditing(true)
+                }}
+                className="text-xs font-semibold text-brand-700 underline-offset-2 hover:underline"
+              >
+                Editar
+              </button>
+            </div>
             <span className="inline-flex gap-0.5">
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star
@@ -216,6 +238,52 @@ export default function OrderDetailScreen() {
             {order.review.text && (
               <p className="text-sm text-neutral-600">{order.review.text}</p>
             )}
+          </Card>
+        )}
+
+        {!active && order.review && reviewEditing && (
+          <Card className="space-y-3">
+            <h3 className="font-display font-extrabold">Editar tu reseña</h3>
+            <div className="flex justify-center gap-1.5">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <motion.button
+                  key={i}
+                  type="button"
+                  whileTap={{ scale: 0.85 }}
+                  onClick={() => setRating(i)}
+                  aria-label={`${i} estrellas`}
+                >
+                  <Star
+                    size={30}
+                    className={
+                      i <= rating
+                        ? 'fill-amber-400 text-amber-400'
+                        : 'fill-neutral-200 text-neutral-200'
+                    }
+                  />
+                </motion.button>
+              ))}
+            </div>
+            <textarea
+              value={reviewText}
+              onChange={(e) => setReviewText(e.target.value)}
+              placeholder="Cuéntales a otros usuarios qué trajo tu bolsa y cómo fue el recojo..."
+              rows={3}
+              className="w-full resize-none rounded-2xl border border-neutral-200 bg-white p-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+            />
+            <Button
+              fullWidth
+              disabled={rating === 0}
+              onClick={() => {
+                addReview(order.id, rating, reviewText.trim())
+                setReviewEditing(false)
+              }}
+            >
+              Actualizar reseña
+            </Button>
+            <Button fullWidth variant="ghost" onClick={() => setReviewEditing(false)}>
+              Cancelar
+            </Button>
           </Card>
         )}
 
@@ -258,6 +326,37 @@ export default function OrderDetailScreen() {
             </button>
           ))}
       </div>
+
+      {/* Sheet de cancelación */}
+      <BottomSheet
+        open={cancelOpen}
+        onClose={() => setCancelOpen(false)}
+        title="¿Cancelar esta reserva?"
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-neutral-500">
+            Se eliminará tu reserva y el código QR dejará de ser válido. Esta acción no se puede deshacer.
+          </p>
+          {order.paymentMethod !== 'pickup' && (
+            <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+              En este prototipo el reembolso es automático. En producción, el reembolso puede tardar 3–5 días hábiles.
+            </p>
+          )}
+          <Button
+            fullWidth
+            variant="danger"
+            onClick={() => {
+              cancelOrder(order.id)
+              navigate('/pedidos', { replace: true })
+            }}
+          >
+            Sí, cancelar reserva
+          </Button>
+          <Button fullWidth variant="ghost" onClick={() => setCancelOpen(false)}>
+            No, mantener reserva
+          </Button>
+        </div>
+      </BottomSheet>
 
       {/* Sheet de reclamo */}
       <BottomSheet
