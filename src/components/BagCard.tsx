@@ -105,8 +105,8 @@ export default function BagCard({
           <span className="flex items-center gap-1">
             <Clock size={12} /> {formatWindow(bag)}
           </span>
-          <span className="flex items-center gap-1">
-            <Star size={12} className="fill-amber-400 text-amber-400" />
+          <span className="flex items-center gap-1" aria-label={`${restaurant.rating} estrellas`}>
+            <Star size={12} aria-hidden className="fill-amber-400 text-amber-400" />
             {restaurant.rating}
           </span>
         </p>

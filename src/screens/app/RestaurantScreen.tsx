@@ -43,11 +43,12 @@ const pin = divIcon({
 
 function Stars({ rating, size = 13 }: { rating: number; size?: number }) {
   return (
-    <span className="inline-flex gap-0.5">
+    <span className="inline-flex gap-0.5" aria-label={`${rating} de 5 estrellas`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
           size={size}
+          aria-hidden
           className={
             i <= Math.round(rating)
               ? 'fill-amber-400 text-amber-400'

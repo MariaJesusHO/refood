@@ -164,8 +164,8 @@ export default function MapScreen() {
                 <ChevronRight size={18} className="shrink-0 text-neutral-300" />
               </div>
               <p className="flex items-center gap-2 text-xs text-neutral-500">
-                <span className="flex items-center gap-0.5">
-                  <Star size={11} className="fill-amber-400 text-amber-400" />
+                <span className="flex items-center gap-0.5" aria-label={`${selected.restaurant.rating} estrellas`}>
+                  <Star size={11} aria-hidden className="fill-amber-400 text-amber-400" />
                   {selected.restaurant.rating}
                 </span>
                 <span className="flex items-center gap-0.5">

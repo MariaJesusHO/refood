@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Clock, Minus, Plus, PlusCircle } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { CheckCircle2, Clock, Minus, Plus, PlusCircle } from 'lucide-react'
 import { restaurants } from '../../data/restaurants'
 import {
   allergenLabels,
@@ -35,6 +36,7 @@ export default function BagsScreen() {
   const branches = restaurants.filter((r) => r.group === account)
 
   const [formOpen, setFormOpen] = useState(false)
+  const [published, setPublished] = useState<string | null>(null)
   const [branchId, setBranchId] = useState(branches[0].id)
   const [title, setTitle] = useState('Bolsa sorpresa del día')
   const [category, setCategory] = useState<BagCategory>('cena')
@@ -80,6 +82,8 @@ export default function BagsScreen() {
     setFormOpen(false)
     setVariableOk(false)
     setTitle('Bolsa sorpresa del día')
+    setPublished(bag.title)
+    setTimeout(() => setPublished(null), 4000)
   }
 
   return (
@@ -98,6 +102,22 @@ export default function BagsScreen() {
           {formOpen ? 'Cerrar formulario' : 'Publicar bolsa'}
         </Button>
       </header>
+
+      {/* Confirmación de publicación */}
+      <AnimatePresence>
+        {published && (
+          <motion.div
+            role="status"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="flex items-center gap-2 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-800"
+          >
+            <CheckCircle2 size={18} className="shrink-0 text-brand-600" />
+            «{published}» publicada — ya aparece en la app para los usuarios.
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Publicación rápida (US6 + US7) */}
       {formOpen && (

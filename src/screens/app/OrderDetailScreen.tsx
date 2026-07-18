@@ -157,17 +157,19 @@ export default function OrderDetailScreen() {
             <h3 className="font-display font-extrabold">
               ¿Qué te pareció tu bolsa?
             </h3>
-            <div className="flex justify-center gap-1.5">
+            <div role="group" aria-label="Calificación" className="flex justify-center gap-1.5">
               {[1, 2, 3, 4, 5].map((i) => (
                 <motion.button
                   key={i}
                   type="button"
                   whileTap={{ scale: 0.85 }}
                   onClick={() => setRating(i)}
-                  aria-label={`${i} estrellas`}
+                  aria-label={`${i} ${i === 1 ? 'estrella' : 'estrellas'}`}
+                  aria-pressed={i <= rating}
                 >
                   <Star
                     size={30}
+                    aria-hidden
                     className={
                       i <= rating
                         ? 'fill-amber-400 text-amber-400'
@@ -222,11 +224,12 @@ export default function OrderDetailScreen() {
                 Editar
               </button>
             </div>
-            <span className="inline-flex gap-0.5">
+            <span className="inline-flex gap-0.5" aria-label={`${order.review!.rating} de 5 estrellas`}>
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star
                   key={i}
                   size={14}
+                  aria-hidden
                   className={
                     i <= order.review!.rating
                       ? 'fill-amber-400 text-amber-400'
@@ -244,17 +247,19 @@ export default function OrderDetailScreen() {
         {!active && order.review && reviewEditing && (
           <Card className="space-y-3">
             <h3 className="font-display font-extrabold">Editar tu reseña</h3>
-            <div className="flex justify-center gap-1.5">
+            <div role="group" aria-label="Calificación" className="flex justify-center gap-1.5">
               {[1, 2, 3, 4, 5].map((i) => (
                 <motion.button
                   key={i}
                   type="button"
                   whileTap={{ scale: 0.85 }}
                   onClick={() => setRating(i)}
-                  aria-label={`${i} estrellas`}
+                  aria-label={`${i} ${i === 1 ? 'estrella' : 'estrellas'}`}
+                  aria-pressed={i <= rating}
                 >
                   <Star
                     size={30}
+                    aria-hidden
                     className={
                       i <= rating
                         ? 'fill-amber-400 text-amber-400'
