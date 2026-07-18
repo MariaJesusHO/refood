@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  Camera,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -48,13 +49,18 @@ export default function AyudaScreen() {
 
   const [openFaq, setOpenFaq] = useState<number | null>(null)
   const [complaintText, setComplaintText] = useState('')
+  const [photoName, setPhotoName] = useState<string | undefined>()
+  const [photoPreview, setPhotoPreview] = useState<string | undefined>()
   const [submitted, setSubmitted] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
 
   const handleSubmit = () => {
     const text = complaintText.trim()
     if (text.length < 10 || !user) return
-    addGeneralComplaint(text, user.name)
+    addGeneralComplaint(text, user.name, photoName)
     setComplaintText('')
+    setPhotoName(undefined)
+    setPhotoPreview(undefined)
     setSubmitted(true)
   }
 
@@ -154,6 +160,42 @@ export default function AyudaScreen() {
                   rows={4}
                   className="w-full resize-none rounded-2xl border border-neutral-200 bg-white p-3 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
                 />
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) {
+                      setPhotoName(file.name)
+                      setPhotoPreview(URL.createObjectURL(file))
+                    }
+                  }}
+                />
+                {photoPreview ? (
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={photoPreview}
+                      alt="Foto adjunta"
+                      className="h-16 w-16 rounded-2xl object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs text-neutral-500">{photoName}</p>
+                      <button
+                        type="button"
+                        onClick={() => { setPhotoName(undefined); setPhotoPreview(undefined) }}
+                        className="text-xs font-semibold text-red-500 underline-offset-2 hover:underline"
+                      >
+                        Quitar foto
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button variant="outline" fullWidth onClick={() => fileRef.current?.click()}>
+                    <Camera size={18} /> Adjuntar foto (opcional)
+                  </Button>
+                )}
                 <Button
                   fullWidth
                   disabled={complaintText.trim().length < 10}

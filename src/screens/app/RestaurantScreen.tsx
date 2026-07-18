@@ -5,6 +5,7 @@ import {
   ChevronLeft,
   Clock,
   Heart,
+  Navigation,
   MapPin,
   ShieldCheck,
   Star,
@@ -272,6 +273,15 @@ export default function RestaurantScreen() {
             <Marker position={[restaurant.lat, restaurant.lng]} icon={pin} />
           </MapContainer>
         </div>
+        <a
+          href={`https://maps.google.com/?q=${restaurant.lat},${restaurant.lng}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 underline-offset-2 hover:underline"
+        >
+          <Navigation size={14} />
+          Cómo llegar
+        </a>
       </section>
 
       {/* Reseñas */}

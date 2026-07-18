@@ -15,6 +15,7 @@ export interface GeneralComplaint {
   id: string
   userName: string
   text: string
+  photoName?: string
   date: string
 }
 
@@ -55,7 +56,7 @@ interface ActivityState {
   generalComplaints: GeneralComplaint[]
   toggleFavorite: (restaurantId: string) => void
   markPushShown: () => void
-  addGeneralComplaint: (text: string, userName: string) => void
+  addGeneralComplaint: (text: string, userName: string, photoName?: string) => void
   addOrder: (
     order: Omit<Order, 'id' | 'createdAt' | 'status'>,
   ) => Order
@@ -97,13 +98,14 @@ export const useActivity = create<ActivityState>()(
             : [...s.favorites, id],
         })),
       markPushShown: () => set({ pushShown: true }),
-      addGeneralComplaint: (text, userName) =>
+      addGeneralComplaint: (text, userName, photoName) =>
         set((s) => ({
           generalComplaints: [
             {
               id: `gc-${Date.now()}`,
               userName,
               text,
+              photoName,
               date: new Date().toISOString(),
             },
             ...s.generalComplaints,
