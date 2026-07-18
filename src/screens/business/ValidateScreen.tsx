@@ -527,7 +527,6 @@ function PendingOrderCard({
   phase,
   manualInput,
   manualErrorKind,
-  wrongOrderCode,
   onScanQR,
   onManualEntry,
   onManualInputChange,
