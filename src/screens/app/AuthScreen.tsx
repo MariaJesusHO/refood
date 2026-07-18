@@ -17,7 +17,7 @@ export default function AuthScreen() {
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState<{ name?: string; contact?: string; password?: string }>({})
   const [recoveryNote, setRecoveryNote] = useState(false)
 
   const enter = (user: { name: string; contact: string; method: AuthMethod }) => {
@@ -26,24 +26,33 @@ export default function AuthScreen() {
     navigate('/', { replace: true })
   }
 
+  const validateEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
+  const validatePhone = (v: string) => { const d = v.replace(/\D/g, ''); return d.length >= 7 && d.length <= 15 }
+  const validatePassword = (v: string) =>
+    v.length >= 8 && /[A-Z]/.test(v) && /\d/.test(v) && /[^A-Za-z0-9]/.test(v)
+
   const submit = () => {
+    const next: typeof errors = {}
+
     if (mode === 'register' && name.trim().length < 2) {
-      setError('Ingresa tu nombre')
+      next.name = 'Ingresa tu nombre completo'
+    }
+
+    if (channel === 'email') {
+      if (!validateEmail(contact)) next.contact = 'Ingresa un correo válido (ej: hola@correo.com)'
+    } else {
+      if (!validatePhone(contact)) next.contact = 'Ingresa entre 7 y 15 dígitos (ej: +56 9 1234 5678)'
+    }
+
+    if (!validatePassword(password)) {
+      next.password = 'Mínimo 8 caracteres, 1 mayúscula, 1 número y 1 carácter especial'
+    }
+
+    if (Object.keys(next).length > 0) {
+      setErrors(next)
       return
     }
-    if (contact.trim().length < 6) {
-      setError(
-        channel === 'email'
-          ? 'Ingresa un correo válido'
-          : 'Ingresa un número válido',
-      )
-      return
-    }
-    if (password.trim().length < 4) {
-      setError('Ingresa tu contraseña')
-      return
-    }
-    setError('')
+    setErrors({})
     // En login no pedimos nombre: lo simulamos a partir del correo/teléfono
     const guessedName =
       channel === 'email'
@@ -91,7 +100,7 @@ export default function AuthScreen() {
               type="button"
               onClick={() => {
                 setMode(m)
-                setError('')
+                setErrors({})
               }}
               className={`flex-1 rounded-xl py-2 text-sm font-semibold transition-colors ${
                 mode === m ? 'bg-white text-brand-700 shadow-sm' : 'text-neutral-500'
@@ -109,7 +118,8 @@ export default function AuthScreen() {
               placeholder="¿Cómo te llamas?"
               icon={<User size={18} />}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); setErrors((p) => ({ ...p, name: undefined })) }}
+              error={errors.name}
             />
           )}
 
@@ -127,6 +137,7 @@ export default function AuthScreen() {
                 onClick={() => {
                   setChannel(c)
                   setContact('')
+                  setErrors((p) => ({ ...p, contact: undefined }))
                 }}
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border py-2 text-sm font-semibold transition-colors ${
                   channel === c
@@ -142,22 +153,47 @@ export default function AuthScreen() {
           <Input
             label={channel === 'email' ? 'Correo' : 'Teléfono'}
             type={channel === 'email' ? 'email' : 'tel'}
-            inputMode={channel === 'email' ? 'email' : 'tel'}
+            inputMode={channel === 'email' ? 'email' : 'numeric'}
             placeholder={
-              channel === 'email' ? 'hola@correo.com' : '+51 999 999 999'
+              channel === 'email' ? 'hola@correo.com' : '+56 9 1234 5678'
             }
             icon={channel === 'email' ? <Mail size={18} /> : <Smartphone size={18} />}
+            maxLength={channel === 'email' ? undefined : 16}
             value={contact}
-            onChange={(e) => setContact(e.target.value)}
+            onChange={(e) => {
+              const v = channel === 'email'
+                ? e.target.value.replace(/\s/g, '')
+                : e.target.value.replace(/[^+\d]/g, '').replace(/(.)\+/g, '$1')
+              setContact(v)
+              setErrors((p) => ({ ...p, contact: undefined }))
+            }}
+            error={errors.contact}
           />
-          <Input
-            label="Contraseña"
-            type="password"
-            placeholder="Mínimo 4 caracteres"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={error || undefined}
-          />
+          <div className="flex flex-col gap-1.5">
+            <Input
+              label="Contraseña"
+              type="password"
+              placeholder="Crea una contraseña segura"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setErrors((p) => ({ ...p, password: undefined })) }}
+              error={errors.password}
+            />
+            {password.length > 0 && (
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 px-1">
+                {([
+                  [password.length >= 8, '8 caracteres mínimo'],
+                  [/[A-Z]/.test(password), '1 mayúscula'],
+                  [/\d/.test(password), '1 número'],
+                  [/[^A-Za-z0-9]/.test(password), '1 carácter especial'],
+                ] as [boolean, string][]).map(([met, label]) => (
+                  <span key={label} className={`flex items-center gap-1 text-xs ${met ? 'text-green-600' : 'text-neutral-400'}`}>
+                    <span className={`inline-block h-1.5 w-1.5 rounded-full ${met ? 'bg-green-500' : 'bg-neutral-300'}`} />
+                    {label}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
 
           {mode === 'login' && (
             <div className="text-right">
