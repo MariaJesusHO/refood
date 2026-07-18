@@ -22,11 +22,12 @@ Two complementary digital surfaces built in a single repository:
 4. [Key Flows](#4-key-flows)
 5. [Architecture](#5-architecture)
 6. [Design System](#6-design-system)
-7. [How to Run](#7-how-to-run)
-8. [Routes](#8-routes)
-9. [Roadmap](#9-roadmap)
-10. [Documentation](#10-documentation)
-11. [Stack](#11-stack)
+7. [UX Quality](#7-ux-quality)
+8. [How to Run](#8-how-to-run)
+9. [Routes](#9-routes)
+10. [Roadmap](#10-roadmap)
+11. [Documentation](#11-documentation)
+12. [Stack](#12-stack)
 
 ---
 
@@ -245,7 +246,34 @@ All visual values — spacing, color, typography, border-radius — come from th
 
 ---
 
-## 7. How to Run
+## 7. UX Quality
+
+ReFood was evaluated against **Nielsen's 10 Usability Heuristics** in a structured audit covering both surfaces. The audit started with 3 out of 10 heuristics fully passing; all 10 were addressed through a prioritized implementation cycle.
+
+| Result | Count |
+|---|---|
+| Fully passing before audit | 3/10 |
+| Gaps identified and addressed | 7/10 |
+| High-priority fixes | 2 |
+| Medium-priority fixes | 5 |
+| Low-priority fixes | 3 |
+| Additional improvements | 8 |
+
+Key areas addressed:
+
+- **Error prevention (H5):** auth form validation (email, phone E.164, strong password with live checklist), payment confirmation gate before processing.
+- **User control (H3):** cancel reservation, edit published review, 5-second undo window after sending a complaint (both in order detail and help screen).
+- **Recovery from errors (H9):** payment failure UI with "Reintentar" / "Cambiar método" paths; QR error message rewritten to remove internal ID leakage.
+- **Recognition over recall (H6):** search history with localStorage persistence; ARIA labels on all star ratings and decorative emoji.
+- **Information density (H8):** `OrderDetailScreen` restructured from a single long scroll into three tabs (Recojo / Detalle / Reseña) using Framer Motion layout animation.
+- **Efficiency (H7):** sort-by control (relevance / price / distance / rating) integrated into the existing Explore filter sheet.
+- **Help and documentation (H10):** live-filter search over FAQ; "bolsa sorpresa" explanation tooltip always accessible; "Cómo llegar" link from restaurant map.
+
+Full audit findings, per-heuristic analysis, and reusable patterns: [`docs/ux-heuristics.md`](docs/ux-heuristics.md)
+
+---
+
+## 8. How to Run
 
 No backend. No credentials. No environment variables required.
 
@@ -268,7 +296,7 @@ npm run lint
 
 ---
 
-## 8. Routes
+## 9. Routes
 
 ### Consumer app (`/`)
 
@@ -303,7 +331,7 @@ npm run lint
 
 ---
 
-## 9. Roadmap
+## 10. Roadmap
 
 ### Prototype complete
 
@@ -342,18 +370,19 @@ npm run lint
 
 ---
 
-## 10. Documentation
+## 11. Documentation
 
 | Document | Contents |
 |---|---|
 | [`docs/architecture.md`](docs/architecture.md) | System diagrams, design decisions, component inventory |
+| [`docs/ux-heuristics.md`](docs/ux-heuristics.md) | Full Nielsen heuristics audit — per-heuristic evaluation, all findings, implementations, and reusable patterns |
 | [`docs/research/user-personas.md`](docs/research/user-personas.md) | Consumer and operator personas with goals, frustrations, and UX implications |
 | [`docs/research/journey-maps.md`](docs/research/journey-maps.md) | Customer journey maps for both user types |
-| [`docs/ux-feedback-2026-07.md`](docs/ux-feedback-2026-07.md) | Heuristic audit (July 2026) — finding-by-finding response |
+| [`docs/ux-feedback-2026-07.md`](docs/ux-feedback-2026-07.md) | External UX/UI report (July 2026) — finding-by-finding response and architecture decisions |
 
 ---
 
-## 11. Stack
+## 12. Stack
 
 | Layer | Technology | Version |
 |---|---|---|
