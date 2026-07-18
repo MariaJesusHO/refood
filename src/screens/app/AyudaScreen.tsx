@@ -9,6 +9,7 @@ import {
   HelpCircle,
   MessageSquareWarning,
   Phone,
+  Search,
 } from 'lucide-react'
 import { useActivity } from '../../store/activity'
 import { useSession } from '../../store/session'
@@ -47,7 +48,15 @@ export default function AyudaScreen() {
   const user = useSession((s) => s.user)
   const addGeneralComplaint = useActivity((s) => s.addGeneralComplaint)
 
-  const [openFaq, setOpenFaq] = useState<number | null>(null)
+  const [openFaq, setOpenFaq] = useState<string | null>(null)
+  const [faqQuery, setFaqQuery] = useState('')
+  const filteredFaqs = faqQuery.trim()
+    ? faqs.filter(
+        (f) =>
+          f.q.toLowerCase().includes(faqQuery.toLowerCase()) ||
+          f.a.toLowerCase().includes(faqQuery.toLowerCase()),
+      )
+    : faqs
   const [complaintText, setComplaintText] = useState('')
   const [photoName, setPhotoName] = useState<string | undefined>()
   const [photoPreview, setPhotoPreview] = useState<string | undefined>()
@@ -89,24 +98,39 @@ export default function AyudaScreen() {
               Preguntas frecuentes
             </h2>
           </div>
+          <div className="relative mb-3">
+            <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+            <input
+              type="search"
+              placeholder="Buscar en las preguntas..."
+              value={faqQuery}
+              onChange={(e) => { setFaqQuery(e.target.value); setOpenFaq(null) }}
+              className="h-10 w-full rounded-2xl border border-neutral-200 bg-white pl-9 pr-4 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200"
+            />
+          </div>
           <div className="overflow-hidden rounded-3xl ring-1 ring-neutral-900/5">
-            {faqs.map((faq, i) => (
-              <div key={i} className={i > 0 ? 'border-t border-neutral-100' : ''}>
+            {filteredFaqs.length === 0 && (
+              <p className="bg-white px-4 py-6 text-center text-sm text-neutral-400">
+                No hay resultados para "{faqQuery}"
+              </p>
+            )}
+            {filteredFaqs.map((faq, i) => (
+              <div key={faq.q} className={i > 0 ? 'border-t border-neutral-100' : ''}>
                 <button
                   type="button"
-                  onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                  onClick={() => setOpenFaq(openFaq === faq.q ? null : faq.q)}
                   className="flex w-full items-center justify-between gap-3 bg-white px-4 py-3.5 text-left"
                 >
                   <span className="text-sm font-semibold text-neutral-800">
                     {faq.q}
                   </span>
-                  {openFaq === i ? (
+                  {openFaq === faq.q ? (
                     <ChevronDown size={16} className="shrink-0 text-brand-600" />
                   ) : (
                     <ChevronRight size={16} className="shrink-0 text-neutral-400" />
                   )}
                 </button>
-                {openFaq === i && (
+                {openFaq === faq.q && (
                   <div className="bg-neutral-50 px-4 pb-4 pt-1">
                     <p className="text-sm leading-relaxed text-neutral-600">
                       {faq.a}

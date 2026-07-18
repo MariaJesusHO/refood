@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import {
+  AlertTriangle,
   Apple,
   Banknote,
   Check,
@@ -12,6 +13,7 @@ import {
   MapPin,
   Minus,
   Plus,
+  RefreshCw,
   ShieldCheck,
 } from 'lucide-react'
 import { useCatalog } from '../../lib/catalog'
@@ -81,7 +83,7 @@ const methods: MethodOption[] = [
   },
 ]
 
-type Stage = 'form' | 'confirm' | 'processing' | 'success'
+type Stage = 'form' | 'confirm' | 'processing' | 'success' | 'failed'
 
 export default function BookingScreen() {
   const { bagId } = useParams()
@@ -136,6 +138,11 @@ export default function BookingScreen() {
   const processPayment = () => {
     setStage('processing')
     setTimeout(() => {
+      // Simulate a ~25 % failure rate for digital payments (not cash on pickup)
+      if (method !== 'pickup' && Math.random() < 0.25) {
+        setStage('failed')
+        return
+      }
       const created = addOrder({
         bagId: bag.id,
         restaurantId: restaurant.id,
@@ -157,7 +164,47 @@ export default function BookingScreen() {
   return (
     <div className="min-h-full">
       <AnimatePresence mode="wait">
-        {stage !== 'success' ? (
+        {stage === 'failed' ? (
+          <motion.div
+            key="failed"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="flex min-h-full flex-col items-center px-6 pb-10 pt-12 text-center"
+          >
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', damping: 12, stiffness: 200, delay: 0.1 }}
+              className="flex h-16 w-16 items-center justify-center rounded-full bg-red-100 text-red-500"
+            >
+              <AlertTriangle size={32} />
+            </motion.div>
+            <h1 className="mt-4 font-display text-2xl font-extrabold text-neutral-900">
+              No se pudo procesar el pago
+            </h1>
+            <p className="mt-1 max-w-xs text-sm text-neutral-500">
+              Tu banco rechazó la transacción. Puedes reintentar con el mismo
+              método o elegir uno diferente — tu reserva sigue guardada.
+            </p>
+            <div className="mt-8 w-full space-y-2">
+              <Button
+                fullWidth
+                size="lg"
+                onClick={() => setStage('confirm')}
+              >
+                <RefreshCw size={18} /> Reintentar pago
+              </Button>
+              <Button
+                fullWidth
+                variant="outline"
+                onClick={() => setStage('form')}
+              >
+                Cambiar método de pago
+              </Button>
+            </div>
+          </motion.div>
+        ) : stage !== 'success' ? (
           <motion.div key="form" exit={{ opacity: 0 }}>
             <ScreenHeader title="Confirma tu reserva" back />
             <div className="space-y-4 p-5 pt-2 pb-8">

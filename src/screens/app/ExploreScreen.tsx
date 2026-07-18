@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpDown, Bell, Info, MapPin, Search, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { ArrowUpDown, Bell, Clock, Info, MapPin, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react'
 import { restaurants, restaurantTypeLabels } from '../../data/restaurants'
 import { categoryLabels } from '../../data/bags'
 import { useCatalog } from '../../lib/catalog'
@@ -53,6 +53,11 @@ export default function ExploreScreen() {
   const navigate = useNavigate()
 
   const [query, setQuery] = useState('')
+  const [searchFocused, setSearchFocused] = useState(false)
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('refood-recent-searches') ?? '[]') }
+    catch { return [] }
+  })
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [sort, setSort] = useState<SortKey>('relevance')
   const [radius, setRadius] = useState<Radius>(5)
@@ -65,6 +70,18 @@ export default function ExploreScreen() {
 
   const toggle = <T,>(list: T[], item: T, set: (v: T[]) => void) =>
     set(list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
+
+  const addToHistory = (q: string) => {
+    const trimmed = q.trim()
+    if (trimmed.length < 2) return
+    const updated = [trimmed, ...recentSearches.filter((s) => s !== trimmed)].slice(0, 5)
+    setRecentSearches(updated)
+    localStorage.setItem('refood-recent-searches', JSON.stringify(updated))
+  }
+  const clearHistory = () => {
+    setRecentSearches([])
+    localStorage.removeItem('refood-recent-searches')
+  }
 
   /** Notificación push simulada (US10): un favorito publica bolsas */
   useEffect(() => {
@@ -228,12 +245,63 @@ export default function ExploreScreen() {
           </button>
           </div>
         </div>
-        <Input
-          placeholder="Busca restaurantes, bolsas o distritos..."
-          icon={<Search size={18} />}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <div className="relative">
+          <Input
+            placeholder="Busca restaurantes, bolsas o distritos..."
+            icon={<Search size={18} />}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setTimeout(() => setSearchFocused(false), 150)}
+            onKeyDown={(e) => { if (e.key === 'Enter') addToHistory(query) }}
+          />
+          <AnimatePresence>
+            {searchFocused && !hasQuery && recentSearches.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15 }}
+                className="absolute left-0 right-0 top-full z-10 mt-1 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-neutral-900/8"
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="flex items-center gap-1 text-xs font-semibold text-neutral-500">
+                    <Clock size={12} /> Búsquedas recientes
+                  </span>
+                  <button
+                    type="button"
+                    onClick={clearHistory}
+                    className="text-xs text-neutral-400 hover:text-red-500"
+                  >
+                    Limpiar
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {recentSearches.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => { setQuery(s); addToHistory(s) }}
+                      className="flex items-center gap-1 rounded-full bg-neutral-100 px-3 py-1 text-sm text-neutral-700 hover:bg-brand-50 hover:text-brand-700"
+                    >
+                      {s}
+                      <X
+                        size={12}
+                        className="text-neutral-400"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          const updated = recentSearches.filter((x) => x !== s)
+                          setRecentSearches(updated)
+                          localStorage.setItem('refood-recent-searches', JSON.stringify(updated))
+                        }}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </header>
 
       {/* Feed */}
