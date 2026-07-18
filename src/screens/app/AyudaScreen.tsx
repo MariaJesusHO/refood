@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   Camera,
   ChevronDown,
@@ -10,6 +11,7 @@ import {
   MessageSquareWarning,
   Phone,
   Search,
+  Undo2,
 } from 'lucide-react'
 import { useActivity } from '../../store/activity'
 import { useSession } from '../../store/session'
@@ -60,17 +62,33 @@ export default function AyudaScreen() {
   const [complaintText, setComplaintText] = useState('')
   const [photoName, setPhotoName] = useState<string | undefined>()
   const [photoPreview, setPhotoPreview] = useState<string | undefined>()
-  const [submitted, setSubmitted] = useState(false)
+  const [pendingComplaint, setPendingComplaint] = useState(false)
+  const [confirmed, setConfirmed] = useState(false)
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => () => { if (undoTimer.current) clearTimeout(undoTimer.current) }, [])
 
   const handleSubmit = () => {
     const text = complaintText.trim()
     if (text.length < 10 || !user) return
-    addGeneralComplaint(text, user.name, photoName)
+    const capturedPhoto = photoName
     setComplaintText('')
     setPhotoName(undefined)
     setPhotoPreview(undefined)
-    setSubmitted(true)
+    setConfirmed(false)
+    setPendingComplaint(true)
+    if (undoTimer.current) clearTimeout(undoTimer.current)
+    undoTimer.current = setTimeout(() => {
+      addGeneralComplaint(text, user.name, capturedPhoto)
+      setPendingComplaint(false)
+      setConfirmed(true)
+    }, 5000)
+  }
+
+  const undoComplaint = () => {
+    if (undoTimer.current) clearTimeout(undoTimer.current)
+    setPendingComplaint(false)
   }
 
   return (
@@ -151,12 +169,12 @@ export default function AyudaScreen() {
             </h2>
           </div>
           <Card>
-            {submitted ? (
+            {confirmed ? (
               <div className="flex flex-col items-center gap-3 py-4 text-center">
                 <CheckCircle2 size={36} className="text-brand-600" />
                 <div>
                   <p className="font-display font-extrabold text-neutral-800">
-                    Queja recibida
+                    Queja confirmada
                   </p>
                   <p className="mt-1 text-sm text-neutral-500">
                     Nuestro equipo la revisará y responderá pronto. Gracias por
@@ -165,10 +183,29 @@ export default function AyudaScreen() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSubmitted(false)}
+                  onClick={() => setConfirmed(false)}
                   className="text-sm text-brand-600 underline"
                 >
                   Enviar otra queja
+                </button>
+              </div>
+            ) : pendingComplaint ? (
+              <div className="flex flex-col items-center gap-3 py-4 text-center">
+                <CheckCircle2 size={36} className="text-brand-600" />
+                <div>
+                  <p className="font-display font-extrabold text-neutral-800">
+                    Queja recibida
+                  </p>
+                  <p className="mt-1 text-sm text-neutral-500">
+                    Se enviará en unos segundos. Puedes deshacer si fue un error.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={undoComplaint}
+                  className="flex items-center gap-1.5 text-sm font-semibold text-neutral-500 underline-offset-2 hover:underline"
+                >
+                  <Undo2 size={14} /> Deshacer envío
                 </button>
               </div>
             ) : (
